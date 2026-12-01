@@ -2,12 +2,12 @@
  "date": "2026-12-01",
  "locale": "sk-SK",
  "timezone": "Europe/Prague",
- "now": "19:00",
+ "now": "06:40",
  "refresh_at": "06:30",
  "weather": {
   "sample": false,
-  "summary": "Polojasno",
-  "icon": "partly-cloudy",
+  "summary": "Zamračené",
+  "icon": "cloudy",
   "temp_high_c": 1,
   "temp_low_c": -5
  },
@@ -141,6 +141,11 @@
    "id": "nezabudnut",
    "title": "Nezabudnúť",
    "items": [
+    {
+     "text": "4. 12.: SaBaT slávnostné zakončenie sezóny + Mikuláš, Loděnice Troja od 16:00",
+     "detail": "Deti 16:00 (medaily, hry, o 17:00 Mikuláš), dospelí od 18:30. Dress code casual.",
+     "member": "andrej"
+    },
     {
      "text": "8. 12.: DOD Trojské gymnázium",
      "detail": "Deň otvorených dverí na Trojskom gymnáziu 8. 12.",
