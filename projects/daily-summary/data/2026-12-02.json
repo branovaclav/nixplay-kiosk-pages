@@ -2,12 +2,12 @@
  "date": "2026-12-02",
  "locale": "sk-SK",
  "timezone": "Europe/Prague",
- "now": "19:00",
+ "now": "06:40",
  "refresh_at": "06:30",
  "weather": {
   "sample": false,
-  "summary": "Polojasno",
-  "icon": "partly-cloudy",
+  "summary": "Zamračené",
+  "icon": "cloudy",
   "temp_high_c": 0,
   "temp_low_c": -5
  },
@@ -111,6 +111,11 @@
      "text": "Spieva na rozsvietení stromčeka, priviesť o 16:20",
      "detail": "Obecná záhrada pri MŠ Troja, začiatok 16:30. Ak sa nedá vyzdvihnúť z družiny, napísať triednej.",
      "member": "tomas"
+    },
+    {
+     "text": "Na baseball priniesť papier s dobrovoľnými domácimi úlohami",
+     "detail": "Tréner Sabat: kto poctivo cvičí, dostane odmenu a nové úlohy. Kto dnes nebude, nech sa ukáže na ďalšom tréningu.",
+     "member": "andrej"
     }
    ]
   },
