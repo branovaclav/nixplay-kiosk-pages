@@ -1,0 +1,96 @@
+{
+ "date": "2026-12-03",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Zamračené",
+  "icon": "cloudy",
+  "temp_high_c": 2,
+  "temp_low_c": -3
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "andrej-priprava-skola",
+   "members": [
+    "andrej"
+   ],
+   "title": "Príprava v škole",
+   "start": "13:30",
+   "end": "15:45",
+   "all_day": false,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  },
+  {
+   "id": "zuzka-vlm-vecierok",
+   "members": [
+    "zuzka"
+   ],
+   "title": "Vianočný večierok VLM",
+   "start": "18:00",
+   "end": "22:00",
+   "all_day": false,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "zobrat",
+   "title": "Zobrať / vybaviť",
+   "items": [
+    {
+     "text": "Zajtra SaBaT zakončenie sezóny + Mikuláš, Loděnice Troja od 16:00",
+     "detail": "Deti 16:00 (medaily, hry, o 17:00 Mikuláš), dospelí od 18:30. Dress code casual.",
+     "member": "andrej"
+    }
+   ]
+  },
+  {
+   "id": "nezabudnut",
+   "title": "Nezabudnúť",
+   "items": [
+    {
+     "text": "8. 12.: DOD Trojské gymnázium",
+     "detail": "Deň otvorených dverí na Trojskom gymnáziu 8. 12.",
+     "members": [
+      "branislav",
+      "zuzka",
+      "andrej"
+     ]
+    },
+    {
+     "text": "12. 12.: Vianočné grilovanie"
+    }
+   ]
+  },
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-04",
+    "to": "2026-12-04"
+   },
+   "items": [
+    {
+     "member": "andrej",
+     "text": "Baseball: Mikuláš a zakončenie sezóny 16:00–19:30.",
+     "detail": "Piatok 4. 12.: Loděnice Troja, 16:00–19:30."
+    }
+   ]
+  }
+ ]
+}
