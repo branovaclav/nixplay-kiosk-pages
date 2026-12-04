@@ -198,6 +198,12 @@ body {
   stroke-linejoin: round;
 }
 
+/* marker-end heads — svg { fill:none } would otherwise hollow them out */
+.shuffle-toast-icon svg marker path {
+  fill: #fff;
+  stroke: none;
+}
+
 .shuffle-toast-label {
   font-size: 22px;
   letter-spacing: 0.02em;

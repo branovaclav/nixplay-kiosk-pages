@@ -48,7 +48,7 @@
     '<defs>' +
     '<marker id="psAh" viewBox="0 0 10 10" refX="5.5" refY="5" ' +
     'markerWidth="2.8" markerHeight="2.8" orient="auto" markerUnits="strokeWidth">' +
-    '<path d="M0 1.5L9 5L0 8.5Z" fill="#fff"/>' +
+    '<path d="M0 1.5L9 5L0 8.5Z" fill="#fff" stroke="none"/>' +
     "</marker>" +
     "</defs>";
 
