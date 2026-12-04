@@ -40,22 +40,28 @@
   // Inline SVGs for the brief Tab toast (Chromium 81–safe stroke icons).
   // Paired Material/iOS-style glyphs: same left starts + same right arrowheads;
   // ON crosses via smooth S-curves (horizontal tangents), OFF is two parallels.
-  // Lanes y=5 / y=43. Shaft ends inside the filled .head triangle (past its base)
-  // so the round cap is buried — no dark gap at the join.
+  // Lanes y=5 / y=43. Arrowheads via marker-end so the shaft meets the tip with
+  // no separate-shape join gap; compact marker keeps a clear gap between heads.
+  var SHUFFLE_MARKER =
+    '<defs>' +
+    '<marker id="psAh" viewBox="0 0 10 10" refX="9" refY="5" ' +
+    'markerWidth="3.2" markerHeight="3.2" orient="auto" markerUnits="strokeWidth">' +
+    '<path d="M0 1.2L9 5L0 8.8Z" fill="#fff"/>' +
+    "</marker>" +
+    "</defs>";
+
   var ICON_SHUFFLE_ON =
     '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<path d="M6 5H12C18 5 28 43 34 43H40"/>' +
-    '<path class="head" d="M44 43L36 39L36 47Z"/>' +
-    '<path d="M6 43H12C18 43 28 5 34 5H40"/>' +
-    '<path class="head" d="M44 5L36 1L36 9Z"/>' +
+    SHUFFLE_MARKER +
+    '<path d="M6 5H12C18 5 28 43 34 43H42" marker-end="url(#psAh)"/>' +
+    '<path d="M6 43H12C18 43 28 5 34 5H42" marker-end="url(#psAh)"/>' +
     "</svg>";
 
   var ICON_SHUFFLE_OFF =
     '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<path d="M6 5H40"/>' +
-    '<path class="head" d="M44 5L36 1L36 9Z"/>' +
-    '<path d="M6 43H40"/>' +
-    '<path class="head" d="M44 43L36 39L36 47Z"/>' +
+    SHUFFLE_MARKER +
+    '<path d="M6 5H42" marker-end="url(#psAh)"/>' +
+    '<path d="M6 43H42" marker-end="url(#psAh)"/>' +
     "</svg>";
   var lastKeyAt = 0;
   var objectUrls = {};
