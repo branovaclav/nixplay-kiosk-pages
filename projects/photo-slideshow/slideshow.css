@@ -176,9 +176,8 @@ body {
   border-radius: 22px;
   text-align: center;
   color: #fff;
-  /* Same sans stack as body / overlay (Roboto on the frame). Avoid thin Manrope
-     200 here — at 22px it reads poorly and can fall back oddly for Slovak. */
-  font-family: "Roboto", "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* Match body/overlay sans stack (Roboto on Android frame). */
+  font-family: "Roboto", "Noto Sans", "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   font-weight: 400;
 }
 
