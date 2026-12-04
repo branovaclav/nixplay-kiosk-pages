@@ -38,23 +38,23 @@
   var syncDot;
 
   // Inline SVGs for the brief Tab toast (Chromium 81–safe stroke icons).
-  // ON = classic crossed shuffle; OFF = sequential up/down arrows (reads clearly
-  // vs a struck-through shuffle at ~72px on the frame).
+  // Paired Material/iOS-style glyphs: same left starts + same right arrowheads;
+  // ON crosses via smooth S-curves, OFF keeps two parallel horizontals.
+  // viewBox 48: top lane y=16, bottom lane y=32; arrow tip x=42.
   var ICON_SHUFFLE_ON =
     '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<polyline points="6,14 16,14 30,34 42,34"/>' +
-    '<polyline points="36,28 42,34 36,40"/>' +
-    '<polyline points="6,34 16,34 22,26"/>' +
-    '<polyline points="28,14 42,14"/>' +
-    '<polyline points="36,8 42,14 36,20"/>' +
+    '<path d="M6 16h10c8 0 6 16 18 16h4"/>' +
+    '<path d="M34 26l8 6-8 6"/>' +
+    '<path d="M6 32h10c8 0 6-16 18-16h4"/>' +
+    '<path d="M34 10l8 6-8 6"/>' +
     "</svg>";
 
   var ICON_SHUFFLE_OFF =
     '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<polyline points="16,18 16,38"/>' +
-    '<polyline points="10,24 16,18 22,24"/>' +
-    '<polyline points="32,30 32,10"/>' +
-    '<polyline points="26,24 32,30 38,24"/>' +
+    '<path d="M6 16h28"/>' +
+    '<path d="M34 10l8 6-8 6"/>' +
+    '<path d="M6 32h28"/>' +
+    '<path d="M34 26l8 6-8 6"/>' +
     "</svg>";
   var lastKeyAt = 0;
   var objectUrls = {};

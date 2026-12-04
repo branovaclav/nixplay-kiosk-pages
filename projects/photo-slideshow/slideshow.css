@@ -176,6 +176,8 @@ body {
   border-radius: 22px;
   text-align: center;
   color: #fff;
+  /* Explicit sans stack — avoid serif fallback for Slovak glyphs in the toast. */
+  font-family: "Roboto", "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
 .shuffle-toast-icon {
@@ -190,7 +192,7 @@ body {
   height: 72px;
   fill: none;
   stroke: #fff;
-  stroke-width: 2.25;
+  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
