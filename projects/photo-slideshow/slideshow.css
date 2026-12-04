@@ -127,11 +127,6 @@ body {
   top: 50%;
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
-  padding: 14px 22px;
-  background: rgba(0, 0, 0, 0.55);
-  border-radius: 10px;
-  font-size: 28px;
-  letter-spacing: 0.02em;
   z-index: 8;
   opacity: 0;
   -webkit-transition: opacity 0.2s linear;
@@ -141,6 +136,43 @@ body {
 
 .shuffle-toast.is-on {
   opacity: 1;
+}
+
+/* ~180px card: icon + Slovak label (Náhodne / Postupne). */
+.shuffle-toast-card {
+  width: 180px;
+  height: 180px;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  padding: 28px 16px 22px;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 22px;
+  text-align: center;
+  color: #fff;
+}
+
+.shuffle-toast-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+}
+
+.shuffle-toast-icon svg {
+  display: block;
+  width: 72px;
+  height: 72px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shuffle-toast-label {
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  opacity: 0.95;
 }
 
 /* Top-left clock — visible with the overlay; no background box. */

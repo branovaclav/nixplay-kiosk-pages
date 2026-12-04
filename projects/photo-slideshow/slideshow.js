@@ -33,7 +33,29 @@
   var clockDateEl;
   var osmCreditEl;
   var toastEl;
+  var toastIconEl;
+  var toastLabelEl;
   var syncDot;
+
+  // Inline SVGs for the brief Tab toast (Chromium 81–safe stroke icons).
+  // ON = classic crossed shuffle; OFF = sequential up/down arrows (reads clearly
+  // vs a struck-through shuffle at ~72px on the frame).
+  var ICON_SHUFFLE_ON =
+    '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<polyline points="6,14 16,14 30,34 42,34"/>' +
+    '<polyline points="36,28 42,34 36,40"/>' +
+    '<polyline points="6,34 16,34 22,26"/>' +
+    '<polyline points="28,14 42,14"/>' +
+    '<polyline points="36,8 42,14 36,20"/>' +
+    "</svg>";
+
+  var ICON_SHUFFLE_OFF =
+    '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<polyline points="16,18 16,38"/>' +
+    '<polyline points="10,24 16,18 22,24"/>' +
+    '<polyline points="32,30 32,10"/>' +
+    '<polyline points="26,24 32,30 38,24"/>' +
+    "</svg>";
   var lastKeyAt = 0;
   var objectUrls = {};
   var clockTimer = null;
@@ -436,8 +458,13 @@
     });
   }
 
-  function showToast(text) {
-    toastEl.textContent = text;
+  function showToast(shuffleOn) {
+    if (toastIconEl) {
+      toastIconEl.innerHTML = shuffleOn ? ICON_SHUFFLE_ON : ICON_SHUFFLE_OFF;
+    }
+    if (toastLabelEl) {
+      toastLabelEl.textContent = shuffleOn ? "Náhodne" : "Postupne";
+    }
     toastEl.className = "shuffle-toast is-on";
     clearTimeout(showToast._t);
     showToast._t = setTimeout(function () {
@@ -483,7 +510,7 @@
       prepareId(pickNextId()).then(function (p) {
         nextPrepared = p;
       });
-      showToast(modeShuffle ? "Náhodne" : "Postupne");
+      showToast(modeShuffle);
       persistUiState();
     }
   }
@@ -946,6 +973,8 @@
     clockDateEl = $("#clockDate");
     osmCreditEl = $("#osmCredit");
     toastEl = $("#shuffleToast");
+    toastIconEl = $("#shuffleToastIcon");
+    toastLabelEl = $("#shuffleToastLabel");
     syncDot = $("#syncDot");
 
     layerA.style.transition = "opacity " + fadeMs + "ms linear";
