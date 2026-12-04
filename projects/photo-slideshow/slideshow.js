@@ -42,26 +42,28 @@
   // ON crosses via smooth S-curves (horizontal tangents), OFF is two parallels.
   // Lanes y=5 / y=43. Arrowheads via marker-end so the shaft meets the tip with
   // no separate-shape join gap; compact marker keeps a clear gap between heads.
+  // refX mid-triangle so the shaft end (round cap) sits inside the head, not
+  // against its flat base; tip still extends past the path end.
   var SHUFFLE_MARKER =
     '<defs>' +
-    '<marker id="psAh" viewBox="0 0 10 10" refX="9" refY="5" ' +
-    'markerWidth="3.2" markerHeight="3.2" orient="auto" markerUnits="strokeWidth">' +
-    '<path d="M0 1.2L9 5L0 8.8Z" fill="#fff"/>' +
+    '<marker id="psAh" viewBox="0 0 10 10" refX="5.5" refY="5" ' +
+    'markerWidth="2.8" markerHeight="2.8" orient="auto" markerUnits="strokeWidth">' +
+    '<path d="M0 1.5L9 5L0 8.5Z" fill="#fff"/>' +
     "</marker>" +
     "</defs>";
 
   var ICON_SHUFFLE_ON =
     '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
     SHUFFLE_MARKER +
-    '<path d="M6 5H12C18 5 28 43 34 43H42" marker-end="url(#psAh)"/>' +
-    '<path d="M6 43H12C18 43 28 5 34 5H42" marker-end="url(#psAh)"/>' +
+    '<path d="M6 4H12C18 4 28 44 34 44H41" marker-end="url(#psAh)"/>' +
+    '<path d="M6 44H12C18 44 28 4 34 4H41" marker-end="url(#psAh)"/>' +
     "</svg>";
 
   var ICON_SHUFFLE_OFF =
     '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
     SHUFFLE_MARKER +
-    '<path d="M6 5H42" marker-end="url(#psAh)"/>' +
-    '<path d="M6 43H42" marker-end="url(#psAh)"/>' +
+    '<path d="M6 4H41" marker-end="url(#psAh)"/>' +
+    '<path d="M6 44H41" marker-end="url(#psAh)"/>' +
     "</svg>";
   var lastKeyAt = 0;
   var objectUrls = {};
