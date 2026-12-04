@@ -10,8 +10,14 @@
 </head>
 <body>
   <div class="stage" id="stage">
-    <img class="layer is-visible" id="layerA" alt="">
-    <img class="layer" id="layerB" alt="">
+    <div class="layer is-visible" id="layerA">
+      <img class="layer-blur" alt="" aria-hidden="true">
+      <img class="layer-sharp" alt="">
+    </div>
+    <div class="layer" id="layerB">
+      <img class="layer-blur" alt="" aria-hidden="true">
+      <img class="layer-sharp" alt="">
+    </div>
     <div class="status" id="status">Načítavam fotky…</div>
     <div class="osm-credit" id="osmCredit" aria-hidden="true">
       Miesta: © OpenStreetMap · ODbL<br>
@@ -21,7 +27,12 @@
       <div class="clock-time" id="clockTime"></div>
       <div class="clock-date" id="clockDate"></div>
     </div>
-    <div class="shuffle-toast" id="shuffleToast" aria-hidden="true"></div>
+    <div class="shuffle-toast" id="shuffleToast" aria-hidden="true">
+      <div class="shuffle-toast-card">
+        <div class="shuffle-toast-icon" id="shuffleToastIcon" aria-hidden="true"></div>
+        <div class="shuffle-toast-label" id="shuffleToastLabel"></div>
+      </div>
+    </div>
     <div class="sync-dot" id="syncDot" aria-hidden="true"></div>
     <div class="overlay is-on" id="overlay">
       <div class="overlay-row">
@@ -33,6 +44,7 @@
   </div>
   <script src="lib/bplist.js"></script>
   <script src="lib/shuffle.js"></script>
+  <script src="lib/playlist.js"></script>
   <script src="lib/datefmt.js"></script>
   <script src="lib/overlay-label.js"></script>
   <script src="lib/config.js"></script>
