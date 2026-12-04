@@ -40,21 +40,22 @@
   // Inline SVGs for the brief Tab toast (Chromium 81–safe stroke icons).
   // Paired Material/iOS-style glyphs: same left starts + same right arrowheads;
   // ON crosses via smooth S-curves (horizontal tangents), OFF is two parallels.
-  // Lanes y=6 / y=42. Shaft runs to the tip; filled .head triangles cover the tip.
+  // Lanes y=5 / y=43. Shaft ends inside the filled .head triangle (past its base)
+  // so the round cap is buried — no dark gap at the join.
   var ICON_SHUFFLE_ON =
     '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<path d="M6 6H12C18 6 28 42 36 42H43"/>' +
-    '<path class="head" d="M43 42L34 37.5L34 46.5Z"/>' +
-    '<path d="M6 42H12C18 42 28 6 36 6H43"/>' +
-    '<path class="head" d="M43 6L34 1.5L34 10.5Z"/>' +
+    '<path d="M6 5H12C18 5 28 43 34 43H40"/>' +
+    '<path class="head" d="M44 43L36 39L36 47Z"/>' +
+    '<path d="M6 43H12C18 43 28 5 34 5H40"/>' +
+    '<path class="head" d="M44 5L36 1L36 9Z"/>' +
     "</svg>";
 
   var ICON_SHUFFLE_OFF =
     '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<path d="M6 6H43"/>' +
-    '<path class="head" d="M43 6L34 1.5L34 10.5Z"/>' +
-    '<path d="M6 42H43"/>' +
-    '<path class="head" d="M43 42L34 37.5L34 46.5Z"/>' +
+    '<path d="M6 5H40"/>' +
+    '<path class="head" d="M44 5L36 1L36 9Z"/>' +
+    '<path d="M6 43H40"/>' +
+    '<path class="head" d="M44 43L36 39L36 47Z"/>' +
     "</svg>";
   var lastKeyAt = 0;
   var objectUrls = {};
