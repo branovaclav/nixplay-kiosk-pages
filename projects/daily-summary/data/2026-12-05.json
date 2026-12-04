@@ -1,0 +1,61 @@
+{
+ "date": "2026-12-05",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Zamračené",
+  "icon": "cloudy",
+  "temp_high_c": -1,
+  "temp_low_c": -4
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [],
+ "sections": [
+  {
+   "id": "nezabudnut",
+   "title": "Nezabudnúť",
+   "items": [
+    {
+     "text": "8. 12.: DOD Trojské gymnázium",
+     "detail": "Deň otvorených dverí na Trojskom gymnáziu 8. 12.",
+     "members": [
+      "branislav",
+      "zuzka",
+      "andrej"
+     ]
+    },
+    {
+     "text": "12. 12.: Vianočné grilovanie"
+    },
+    {
+     "text": "Do 14. 12.: Vianočná zbierka pre seniorov: zabalený darček pod stromček v hale (dobrovoľné)",
+     "detail": "Tipy: ponožky, sviečka, šál, sprchový gél, deka, čaj, kniha; najlepšie unisex. Deti môžu vyrobiť aj prianie."
+    },
+    {
+     "text": "17. 12.: Vianočné stretnutie školy s rodičmi od 16:30",
+     "detail": "Vystúpenie žiakov a malé občerstvenie; vziať si vlastný hrnček alebo pohár."
+    }
+   ]
+  },
+  {
+   "id": "vyhlad",
+   "title": "Pondelok",
+   "outlook": {
+    "from": "2026-12-07",
+    "to": "2026-12-07"
+   },
+   "items": [
+    {
+     "member": "tomas",
+     "text": "Veselá veda 15:30–16:30."
+    }
+   ]
+  }
+ ]
+}
