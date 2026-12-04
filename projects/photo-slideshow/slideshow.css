@@ -62,21 +62,48 @@ body {
   background: #000;
 }
 
+/* Crossfade wrapper: opacity only. Each layer has a blurred cover fill + sharp contain. */
 .layer {
   position: absolute;
   left: 0;
   top: 0;
   width: 1024px;
   height: 768px;
-  object-fit: contain;
-  object-position: center center;
   opacity: 0;
   will-change: opacity;
   pointer-events: none;
+  overflow: hidden;
+  background: #000;
 }
 
 .layer.is-visible {
   opacity: 1;
+}
+
+.layer-blur,
+.layer-sharp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1024px;
+  height: 768px;
+  pointer-events: none;
+}
+
+/* Same bitmap as sharp (shared object URL) — cover + blur + darken + slight scale
+   to hide soft edges. Do not transition filter (weak CPU). */
+.layer-blur {
+  object-fit: cover;
+  object-position: center center;
+  -webkit-filter: blur(36px) brightness(0.65);
+  filter: blur(36px) brightness(0.65);
+  -webkit-transform: scale(1.12);
+  transform: scale(1.12);
+}
+
+.layer-sharp {
+  object-fit: contain;
+  object-position: center center;
 }
 
 .status {

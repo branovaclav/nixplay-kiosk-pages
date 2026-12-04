@@ -10,8 +10,14 @@
 </head>
 <body>
   <div class="stage" id="stage">
-    <img class="layer is-visible" id="layerA" alt="">
-    <img class="layer" id="layerB" alt="">
+    <div class="layer is-visible" id="layerA">
+      <img class="layer-blur" alt="" aria-hidden="true">
+      <img class="layer-sharp" alt="">
+    </div>
+    <div class="layer" id="layerB">
+      <img class="layer-blur" alt="" aria-hidden="true">
+      <img class="layer-sharp" alt="">
+    </div>
     <div class="status" id="status">Načítavam fotky…</div>
     <div class="osm-credit" id="osmCredit" aria-hidden="true">
       Miesta: © OpenStreetMap · ODbL<br>

@@ -141,19 +141,39 @@
     for (var i = 0; i < ids.length; i++) revokeUrl(ids[i]);
   }
 
+  function layerImgs(layer) {
+    if (!layer) return { blur: null, sharp: null };
+    return {
+      blur: layer.querySelector(".layer-blur"),
+      sharp: layer.querySelector(".layer-sharp"),
+    };
+  }
+
+  /** Same object URL on blur + sharp so the browser reuses one decode (no 2nd download). */
+  function setLayerUrl(layer, url) {
+    var imgs = layerImgs(layer);
+    var src = url || "";
+    if (imgs.blur) {
+      if (!src) imgs.blur.removeAttribute("src");
+      imgs.blur.src = src;
+    }
+    if (imgs.sharp) {
+      if (!src) imgs.sharp.removeAttribute("src");
+      imgs.sharp.src = src;
+    }
+  }
+
   /** Drop decoded images / object URLs so a hidden tab frees RAM. */
   function freeDisplayMemory() {
     nextPrepared = null;
     revokeAllUrls();
     if (layerA) {
-      layerA.removeAttribute("src");
-      layerA.src = "";
+      setLayerUrl(layerA, "");
       layerA.className = "layer";
       layerA.style.transition = "none";
     }
     if (layerB) {
-      layerB.removeAttribute("src");
-      layerB.src = "";
+      setLayerUrl(layerB, "");
       layerB.className = "layer";
       layerB.style.transition = "none";
     }
@@ -173,11 +193,11 @@
       var front = frontLayer();
       var back = backLayer();
       if (back) {
-        back.src = "";
+        setLayerUrl(back, "");
         back.className = "layer";
       }
       front.style.transition = "none";
-      front.src = prep.url;
+      setLayerUrl(front, prep.url);
       front.className = "layer is-visible";
       void front.offsetWidth;
       front.style.transition = "opacity " + fadeMs + "ms linear";
@@ -392,7 +412,7 @@
     if (!prep) return Promise.resolve();
     var back = backLayer();
     var front = frontLayer();
-    back.src = prep.url;
+    setLayerUrl(back, prep.url);
     back.className = "layer";
     // force reflow
     void back.offsetWidth;
