@@ -39,21 +39,21 @@
 
   // Inline SVGs for the brief Tab toast (Chromium 81–safe stroke icons).
   // Paired Material/iOS-style glyphs: same left starts + same right arrowheads;
-  // ON crosses via smooth S-curves, OFF keeps two parallel horizontals.
+  // ON crosses via smooth S-curves (horizontal tangents), OFF is two parallels.
   // viewBox 48: top lane y=16, bottom lane y=32; arrow tip x=42.
   var ICON_SHUFFLE_ON =
     '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<path d="M6 16h10c8 0 6 16 18 16h4"/>' +
+    '<path d="M6 16H14C26 16 22 32 34 32H38"/>' +
     '<path d="M34 26l8 6-8 6"/>' +
-    '<path d="M6 32h10c8 0 6-16 18-16h4"/>' +
+    '<path d="M6 32H14C26 32 22 16 34 16H38"/>' +
     '<path d="M34 10l8 6-8 6"/>' +
     "</svg>";
 
   var ICON_SHUFFLE_OFF =
     '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<path d="M6 16h28"/>' +
+    '<path d="M6 16H38"/>' +
     '<path d="M34 10l8 6-8 6"/>' +
-    '<path d="M6 32h28"/>' +
+    '<path d="M6 32H38"/>' +
     '<path d="M34 26l8 6-8 6"/>' +
     "</svg>";
   var lastKeyAt = 0;
