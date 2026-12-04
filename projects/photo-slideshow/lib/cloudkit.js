@@ -197,29 +197,61 @@
     return pairs;
   }
 
-  /** List all CPLAsset + CPLMaster pairs via startRank paging. */
+  /**
+   * List all CPLAsset + CPLMaster pairs via startRank paging.
+   * Prefetches HyperionIndexCountLookup so callers can refuse to prune on a
+   * truncated / empty listing (empty sync must not wipe the cache).
+   * Resolves to { pairs, expectedCount, complete, listedAssetCount }.
+   */
   function listAssets(ctx) {
     var out = [];
     var rank = 0;
     var pageSize = 50; // records; ~25 photos
+    var listedAssets = 0;
 
-    function next() {
+    function finish(expected) {
+      var complete;
+      if (typeof expected !== "number" || !isFinite(expected)) {
+        complete = listedAssets > 0;
+      } else if (expected === 0) {
+        complete = listedAssets === 0;
+      } else {
+        complete = listedAssets === expected;
+      }
+      return {
+        pairs: out,
+        expectedCount: expected,
+        listedAssetCount: listedAssets,
+        complete: complete,
+      };
+    }
+
+    function next(expected) {
       return queryPage(ctx, "CPLAssetAndMasterByAddedDate", rank, pageSize).then(function (data) {
         var recs = data.records || [];
-        if (!recs.length) return out;
+        if (!recs.length) return finish(expected);
         var pagePairs = pairAssetAndMasterRecords(recs);
         var i;
         for (i = 0; i < pagePairs.length; i++) out.push(pagePairs[i]);
-        // Each photo ≈ 2 records; advance by photo count
+        // Each photo ≈ 2 records; advance by asset count (startRank is asset index).
         var photos = 0;
         for (i = 0; i < recs.length; i++) if (recs[i].recordType === "CPLAsset") photos++;
-        if (photos === 0) return out;
+        if (photos === 0) return finish(expected);
+        listedAssets += photos;
         rank += photos;
-        if (recs.length < pageSize) return out;
-        return next();
+        if (recs.length < pageSize) return finish(expected);
+        return next(expected);
       });
     }
-    return next();
+
+    return countAssets(ctx)
+      .then(function (expected) {
+        return next(expected);
+      })
+      .catch(function () {
+        // Count failed — still attempt a full list; completeness unknown.
+        return next(null);
+      });
   }
 
   function listPosts(ctx) {

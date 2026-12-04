@@ -517,5 +517,224 @@ test("assetIdsForPost prefers explicit post.assetBatchId field when present", fu
   assert.strictEqual(ids.join(","), "A1");
 });
 
+// ---- playlist: stale prune + sequential full cycle (286 replaces 4) ----
+PS = loadLib("lib/playlist.js");
+
+function synthMetas(ids, album, takenBase) {
+  var out = [];
+  var i;
+  for (i = 0; i < ids.length; i++) {
+    out.push({
+      id: ids[i],
+      album: album,
+      takenUtc: (takenBase || 1e12) + i * 1000,
+    });
+  }
+  return out;
+}
+
+function assertUniqueExact(ids, expectedSet) {
+  var seen = {};
+  var i;
+  assert.strictEqual(ids.length, expectedSet.length);
+  for (i = 0; i < ids.length; i++) {
+    assert.ok(expectedSet.indexOf(ids[i]) >= 0, "id in expected set: " + ids[i]);
+    assert.ok(!seen[ids[i]], "no duplicate in cycle: " + ids[i]);
+    seen[ids[i]] = true;
+  }
+  assert.strictEqual(Object.keys(seen).length, expectedSet.length);
+}
+
+/** deepStrictEqual breaks on arrays created inside vm sandboxes (cross-realm). */
+function assertSeq(actual, expected) {
+  assert.strictEqual(
+    Array.prototype.slice.call(actual).join("\n"),
+    expected.join("\n")
+  );
+}
+
+test("prune safeguard: empty listing must NOT wipe existing album cache", function () {
+  var cached = synthMetas(["old-1", "old-2", "old-3", "old-4"], "albumA");
+  var plan = PS.playlist.prunePlanForAlbum([], cached, "albumA");
+  assert.strictEqual(plan.apply, false);
+  assert.strictEqual(plan.pruneIds.length, 0);
+  assert.strictEqual(PS.playlist.shouldPruneAgainstListing([]), false);
+  assert.strictEqual(PS.playlist.shouldPruneAgainstListing(null), false);
+});
+
+test("prune: 286-item listing replacing 4 demo ids drops only the stale four", function () {
+  var oldIds = ["demo-a", "demo-b", "demo-c", "demo-d"];
+  var newIds = [];
+  var i;
+  for (i = 1; i <= 286; i++) newIds.push("n" + i);
+  // Cache still has the 4 demos plus the first 10 newly downloaded.
+  var cached = synthMetas(oldIds.concat(newIds.slice(0, 10)), "albumA");
+  var plan = PS.playlist.prunePlanForAlbum(newIds, cached, "albumA");
+  assert.strictEqual(plan.apply, true);
+  assertSeq(plan.pruneIds.slice().sort(), oldIds.slice().sort());
+  // Playlist after prune = cache ∩ listing (no stale).
+  var after = [];
+  for (i = 0; i < cached.length; i++) {
+    if (plan.pruneIds.indexOf(cached[i].id) < 0) after.push(cached[i]);
+  }
+  var playlist = PS.playlist.buildSequentialOrder(after, ["albumA"]);
+  assert.strictEqual(playlist.length, 10);
+  for (i = 0; i < playlist.length; i++) {
+    assert.ok(oldIds.indexOf(playlist[i]) < 0, "stale demo gone from playlist");
+    assert.ok(newIds.indexOf(playlist[i]) >= 0);
+  }
+});
+
+test("legacy indexOf sequential repeats every 4 while album has 286 (bug repro)", function () {
+  // Root cause of "repeats far too soon": prune ran only after all downloads, so the
+  // playlist kept the old 4 (plus maybe a few new) and indexOf cycled that small set.
+  var cachePlaylist = ["demo-a", "demo-b", "demo-c", "demo-d"];
+  var albumSize = 286;
+  var current = null;
+  var visited = [];
+  var i;
+  var id;
+  for (i = 0; i < 8; i++) {
+    id = PS.playlist.pickSequentialNextIndexOf(cachePlaylist, current);
+    visited.push(id);
+    current = id;
+  }
+  assertSeq(visited, [
+    "demo-a",
+    "demo-b",
+    "demo-c",
+    "demo-d",
+    "demo-a",
+    "demo-b",
+    "demo-c",
+    "demo-d",
+  ]);
+  // First repeat at index 4 — nowhere near albumSize.
+  assert.strictEqual(visited.indexOf("demo-a", 1), 4);
+  assert.ok(4 < albumSize);
+});
+
+test("SequentialCursor: 286-id cycle visits each id exactly once", function () {
+  var ids = [];
+  var i;
+  for (i = 1; i <= 286; i++) ids.push("n" + i);
+  var cur = new PS.playlist.SequentialCursor(ids);
+  var cycle = PS.playlist.drainCycle(cur, 286);
+  assertUniqueExact(cycle, ids);
+  // Stable order preserved.
+  assertSeq(cycle, ids);
+});
+
+test("SequentialCursor: mid-cycle 4→286 refresh still completes one full cycle without early repeats", function () {
+  var oldIds = ["demo-a", "demo-b", "demo-c", "demo-d"];
+  var cur = new PS.playlist.SequentialCursor(oldIds);
+  assert.strictEqual(cur.next(), "demo-a");
+  assert.strictEqual(cur.next(), "demo-b");
+  var newIds = [];
+  var i;
+  for (i = 1; i <= 286; i++) newIds.push("n" + i);
+  cur.setIds(newIds);
+  // Remaining should be all 286 new ids (old demos dropped; all new are "added").
+  assert.strictEqual(cur.peekRemaining().length, 286);
+  var cycle = PS.playlist.drainCycle(cur, 286);
+  assertUniqueExact(cycle, newIds);
+  assert.ok(cycle.indexOf("demo-a") < 0);
+  assert.ok(cycle.indexOf("demo-b") < 0);
+});
+
+test("SequentialCursor: reload/resume state round-trip finishes cycle exactly once", function () {
+  var ids = [];
+  var i;
+  for (i = 0; i < 50; i++) ids.push("p" + i);
+  var cur = new PS.playlist.SequentialCursor(ids);
+  var first = [];
+  for (i = 0; i < 17; i++) first.push(cur.next());
+  var state = cur.toState();
+  var restored = PS.playlist.SequentialCursor.fromState(state);
+  restored.skipIfCurrent(first[first.length - 1]);
+  var rest = PS.playlist.drainCycle(restored, 50 - 17);
+  var all = first.concat(rest);
+  assertUniqueExact(all, ids);
+});
+
+test("SequentialCursor: mid-cycle growth adds new ids before any repeats", function () {
+  var ids = ["a", "b", "c", "d", "e"];
+  var cur = new PS.playlist.SequentialCursor(ids);
+  assert.strictEqual(cur.next(), "a");
+  assert.strictEqual(cur.next(), "b");
+  // Insert dates: new ids x,y belong in the stable order after setIds from caller.
+  var grown = ["a", "b", "x", "c", "y", "d", "e"];
+  cur.setIds(grown);
+  var rem = cur.peekRemaining();
+  // Already-shown a,b dropped; x is new → in remaining; c,d,e kept; y new.
+  assertSeq(rem, ["x", "c", "y", "d", "e"]);
+  var rest = PS.playlist.drainCycle(cur, rem.length);
+  assertSeq(rest, ["x", "c", "y", "d", "e"]);
+  // Next cycle is full stable order (rotate past last=e).
+  var again = PS.playlist.drainCycle(cur, grown.length);
+  assertUniqueExact(again, grown);
+});
+
+test("listingLooksComplete and asset page advance for 286-photo paging", function () {
+  var pageSize = 50; // records
+  var rank = 0;
+  var listed = 0;
+  var page = 0;
+  var totalPhotos = 286;
+  // Simulate pages: each full page returns 25 assets + 25 masters = 50 records.
+  while (listed < totalPhotos) {
+    var remaining = totalPhotos - listed;
+    var photosThis = remaining > 25 ? 25 : remaining;
+    var recs = [];
+    var i;
+    for (i = 0; i < photosThis; i++) {
+      recs.push({ recordType: "CPLMaster", recordName: "M" + (listed + i) });
+    }
+    for (i = 0; i < photosThis; i++) {
+      recs.push({
+        recordType: "CPLAsset",
+        recordName: "A" + (listed + i),
+        fields: { masterRef: { value: { recordName: "M" + (listed + i) } } },
+      });
+    }
+    var pairFn = function (r) {
+      var ck = loadCloudkit();
+      return ck.pairAssetAndMasterRecords(r);
+    };
+    var step = PS.playlist.advanceAssetListPage(recs, pageSize, rank, pairFn);
+    assert.strictEqual(step.pairs.length, photosThis);
+    listed += photosThis;
+    rank = step.nextRank;
+    page++;
+    if (photosThis < 25) {
+      assert.strictEqual(step.done, true);
+      break;
+    }
+    assert.strictEqual(step.done, false);
+  }
+  assert.strictEqual(listed, 286);
+  assert.strictEqual(PS.playlist.listingLooksComplete(286, 286), true);
+  assert.strictEqual(PS.playlist.listingLooksComplete(25, 286), false);
+  assert.strictEqual(PS.playlist.listingLooksComplete(0, 0), true);
+  // Empty listing vs expected>0 is incomplete — prune must not run.
+  assert.strictEqual(PS.playlist.listingLooksComplete(0, 286), false);
+});
+
+test("buildSequentialOrder matches album-then-date and ignores foreign albums", function () {
+  var metas = [
+    { id: "b2", album: "B", takenUtc: 200 },
+    { id: "a2", album: "A", takenUtc: 20 },
+    { id: "a1", album: "A", takenUtc: 10 },
+    { id: "x1", album: "X", takenUtc: 1 },
+    { id: "b1", album: "B", takenUtc: 100 },
+  ];
+  assertSeq(PS.playlist.buildSequentialOrder(metas, ["A", "B"]), [
+    "a1",
+    "a2",
+    "b1",
+    "b2",
+  ]);
+});
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

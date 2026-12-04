@@ -7,6 +7,7 @@
   var metasById = {};
   var idOrder = []; // sequential: album order then date
   var shuffleBag = null;
+  var sequentialCursor = null;
   var modeShuffle = true;
   var overlayOn = true;
   var paused = false;
@@ -212,6 +213,7 @@
       overlayOn: overlayOn,
       currentId: currentId,
       shuffle: shuffleBag ? shuffleBag.toState() : null,
+      sequential: sequentialCursor ? sequentialCursor.toState() : null,
       history: history.slice(-40),
       historyPos: historyPos,
     });
@@ -223,12 +225,14 @@
       if (typeof s.modeShuffle === "boolean") modeShuffle = s.modeShuffle;
       if (typeof s.overlayOn === "boolean") overlayOn = s.overlayOn;
       if (s.shuffle) shuffleBag = PS.ShuffleBag.fromState(s.shuffle);
+      if (s.sequential) sequentialCursor = PS.playlist.SequentialCursor.fromState(s.sequential);
       if (s.history) history = s.history.slice();
       if (typeof s.historyPos === "number") historyPos = s.historyPos;
       if (s.currentId) currentId = s.currentId;
       // Restored currentId was not taken via next(); treat it as last so a
       // refilled bag cannot put the on-screen photo at the front again.
       if (shuffleBag && currentId) shuffleBag.setLast(currentId);
+      if (sequentialCursor && currentId) sequentialCursor.skipIfCurrent(currentId);
     });
   }
 
@@ -238,29 +242,25 @@
 
   function rebuildOrder(metas) {
     metasById = {};
-    var byAlbum = {};
     var albums = configuredAlbums();
     // Never play leftover cache from removed albums or a prior ?demo=1 visit.
     var playable = PS.syncPolicy.filterMetasForAlbums(metas || [], albums);
     var i;
     for (i = 0; i < playable.length; i++) {
       metasById[playable[i].id] = playable[i];
-      var a = playable[i].album || "";
-      if (!byAlbum[a]) byAlbum[a] = [];
-      byAlbum[a].push(playable[i]);
     }
-    idOrder = [];
-    for (i = 0; i < albums.length; i++) {
-      var list = byAlbum[albums[i]] || [];
-      list.sort(function (x, y) {
-        return (x.takenUtc || 0) - (y.takenUtc || 0);
-      });
-      var j;
-      for (j = 0; j < list.length; j++) idOrder.push(list[j].id);
-    }
+    idOrder = PS.playlist.buildSequentialOrder(playable, albums);
     if (!shuffleBag) shuffleBag = new PS.ShuffleBag(idOrder);
     else shuffleBag.setIds(idOrder);
-    if (currentId && !metasById[currentId]) currentId = null;
+    if (!sequentialCursor) sequentialCursor = new PS.playlist.SequentialCursor(idOrder);
+    else sequentialCursor.setIds(idOrder);
+    if (currentId && !metasById[currentId]) {
+      currentId = null;
+      nextPrepared = null;
+    } else if (nextPrepared && nextPrepared.id && !metasById[nextPrepared.id]) {
+      // Stale preload from a pruned / replaced album — drop it.
+      nextPrepared = null;
+    }
   }
 
   /** Drop photos whose album is not in the current config (shared origin cache). */
@@ -358,12 +358,12 @@
   }
 
   function pickNextId() {
-    if (modeShuffle) return shuffleBag.next();
-    if (!idOrder.length) return null;
-    if (!currentId) return idOrder[0];
-    var i = idOrder.indexOf(currentId);
-    if (i < 0 || i >= idOrder.length - 1) return idOrder[0];
-    return idOrder[i + 1];
+    if (modeShuffle) {
+      if (!shuffleBag) return null;
+      return shuffleBag.next();
+    }
+    if (!sequentialCursor) return null;
+    return sequentialCursor.next();
   }
 
   function showPrepared(prep, addHistory) {
@@ -473,6 +473,16 @@
     }
     if (isTab) {
       modeShuffle = !modeShuffle;
+      // Align the newly active cursor with the photo already on screen.
+      if (modeShuffle && shuffleBag && currentId) shuffleBag.setLast(currentId);
+      if (!modeShuffle && sequentialCursor && currentId) {
+        sequentialCursor.skipIfCurrent(currentId);
+      }
+      // Drop a preload that belonged to the other mode's next().
+      nextPrepared = null;
+      prepareId(pickNextId()).then(function (p) {
+        nextPrepared = p;
+      });
       showToast(modeShuffle ? "Náhodne" : "Postupne");
       persistUiState();
     }
@@ -650,131 +660,170 @@
     return meta;
   }
 
+  function deleteCachedIds(ids) {
+    var d = Promise.resolve();
+    var i;
+    if (!ids || !ids.length) return d;
+    for (i = 0; i < ids.length; i++) {
+      (function (mid) {
+        d = d.then(function () {
+          return PS.idb.del("photos", mid).then(function () {
+            return PS.idb.del("meta", mid);
+          });
+        });
+      })(ids[i]);
+    }
+    return d;
+  }
+
+  /**
+   * After a trusted album listing: drop removed photos from IDB immediately
+   * (before downloads), then refresh the in-memory playlist. Empty / incomplete
+   * listings must not prune — keep playing the existing cache.
+   */
+  function pruneAlbumCacheAgainstListing(key, listedIds, listingComplete) {
+    if (!listingComplete || !PS.playlist.shouldPruneAgainstListing(listedIds)) {
+      return Promise.resolve({ pruned: 0, applied: false });
+    }
+    return PS.idb.allMeta().then(function (all) {
+      var plan = PS.playlist.prunePlanForAlbum(listedIds, all, key);
+      if (!plan.apply || !plan.pruneIds.length) {
+        return { pruned: 0, applied: plan.apply };
+      }
+      return deleteCachedIds(plan.pruneIds).then(function () {
+        // Playlist must drop stale ids before more downloads finish.
+        return refreshFromCache(false).then(function () {
+          return { pruned: plan.pruneIds.length, applied: true };
+        });
+      });
+    });
+  }
+
   function syncAlbum(key) {
     return PS.cloudkit.resolveAlbum(key).then(function (resolved) {
       var ctx = PS.cloudkit.sharedBase(resolved, key);
-      return PS.cloudkit.listAssets(ctx).then(function (pairs) {
-        return PS.cloudkit.listPosts(ctx).then(function (posts) {
-          var postByAsset = {};
-          var chain = Promise.resolve();
-          var pi;
-          for (pi = 0; pi < posts.length; pi++) {
-            (function (post) {
-              var caption =
-                PS.cloudkit.fieldVal(post, "caption") ||
-                PS.cloudkit.fieldVal(post, "Caption") ||
-                "";
-              // Primary map: asset.assetBatchId === post.recordName (no extra round-trip).
-              var localIds = PS.cloudkit.assetIdsForPost(post, pairs);
-              var k0;
-              for (k0 = 0; k0 < localIds.length; k0++) {
-                postByAsset[localIds[k0]] = post.recordName;
-              }
-              chain = chain
-                .then(function () {
-                  if (!caption) return null;
-                  return PS.idb.putPost({
-                    postId: post.recordName,
-                    comment: String(caption),
-                  });
-                })
-                .then(function () {
-                  // Confirm / fill via CloudKit query (needs assetBatchId filter).
-                  return PS.cloudkit.listPostAssets(ctx, post);
-                })
-                .then(function (idsOr) {
-                  var ids = idsOr;
-                  if (ids && ids._batch) {
-                    var batch = ids._batch;
-                    var fromQuery = ids.ids || [];
-                    if (!fromQuery.length) {
-                      fromQuery = [];
-                      var j;
-                      for (j = 0; j < pairs.length; j++) {
-                        var b = PS.cloudkit.fieldVal(pairs[j].asset, "assetBatchId");
-                        if (b === batch) fromQuery.push(pairs[j].asset.recordName);
-                      }
-                    }
-                    ids = fromQuery;
-                  }
-                  if (!ids || !ids.length) return null;
-                  var k;
-                  for (k = 0; k < ids.length; k++) postByAsset[ids[k]] = post.recordName;
-                  return null;
-                });
-            })(posts[pi]);
+      return PS.cloudkit.listAssets(ctx).then(function (listed) {
+        // Backward-safe: older listAssets returned a bare pairs array.
+        var pairs = listed && listed.pairs ? listed.pairs : listed || [];
+        var listingComplete = listed && typeof listed.complete === "boolean" ? listed.complete : pairs.length > 0;
+        var listedIds = [];
+        var li;
+        for (li = 0; li < pairs.length; li++) {
+          if (pairs[li] && pairs[li].asset && pairs[li].asset.recordName) {
+            listedIds.push(pairs[li].asset.recordName);
           }
-          return chain.then(function () {
-            var i;
-            var work = Promise.resolve();
-            var keep = {};
-            for (i = 0; i < pairs.length; i++) {
-              (function (pair) {
-                var asset = pair.asset;
-                var master = pair.master;
-                if (PS.cloudkit.isVideo(master)) return;
-                var id = asset.recordName;
-                keep[id] = true;
-                var fp = fingerprintOf(asset, master);
-                work = work.then(function () {
-                  // Stop starting new downloads while hidden; finish the current item only.
-                  if (!allowBackgroundWork) return null;
-                  return PS.idb.getMeta(id).then(function (old) {
-                    if (!allowBackgroundWork) return null;
-                    if (old && old.fingerprint === fp) {
-                      // Keep blob; still refresh comment/GPS so overlay works after upgrades.
-                      var patched = patchCachedMeta(old, asset, key, fp, postByAsset[id] || null);
-                      if (!patched) return null;
-                      return PS.idb.putMeta(patched);
+        }
+        // Prune removed album members as soon as the listing is trusted — do not
+        // wait for hundreds of downloads (that left replaced demo photos on screen).
+        return pruneAlbumCacheAgainstListing(key, listedIds, listingComplete).then(function () {
+          return PS.cloudkit.listPosts(ctx).then(function (posts) {
+            var postByAsset = {};
+            var chain = Promise.resolve();
+            var pi;
+            for (pi = 0; pi < posts.length; pi++) {
+              (function (post) {
+                var caption =
+                  PS.cloudkit.fieldVal(post, "caption") ||
+                  PS.cloudkit.fieldVal(post, "Caption") ||
+                  "";
+                // Primary map: asset.assetBatchId === post.recordName (no extra round-trip).
+                var localIds = PS.cloudkit.assetIdsForPost(post, pairs);
+                var k0;
+                for (k0 = 0; k0 < localIds.length; k0++) {
+                  postByAsset[localIds[k0]] = post.recordName;
+                }
+                chain = chain
+                  .then(function () {
+                    if (!caption) return null;
+                    return PS.idb.putPost({
+                      postId: post.recordName,
+                      comment: String(caption),
+                    });
+                  })
+                  .then(function () {
+                    // Confirm / fill via CloudKit query (needs assetBatchId filter).
+                    return PS.cloudkit.listPostAssets(ctx, post);
+                  })
+                  .then(function (idsOr) {
+                    var ids = idsOr;
+                    if (ids && ids._batch) {
+                      var batch = ids._batch;
+                      var fromQuery = ids.ids || [];
+                      if (!fromQuery.length) {
+                        fromQuery = [];
+                        var j;
+                        for (j = 0; j < pairs.length; j++) {
+                          var b = PS.cloudkit.fieldVal(pairs[j].asset, "assetBatchId");
+                          if (b === batch) fromQuery.push(pairs[j].asset.recordName);
+                        }
+                      }
+                      ids = fromQuery;
                     }
-                    var url = PS.cloudkit.pickJpegMedUrl(asset, master);
-                    if (!url) return null;
-                    // Once download starts, finish resize+store even if we go hidden.
-                    return PS.cloudkit
-                      .downloadBlob(url)
-                      .then(function (blob) {
-                        return PS.image.processForFrame(blob, cfg.sharpen);
-                      })
-                      .then(function (proc) {
-                        if (!proc) return null;
-                        var meta = buildMetaFromAsset(
-                          asset,
-                          master,
-                          key,
-                          fp,
-                          postByAsset[id] || null,
-                          proc
-                        );
+                    if (!ids || !ids.length) return null;
+                    var k;
+                    for (k = 0; k < ids.length; k++) postByAsset[ids[k]] = post.recordName;
+                    return null;
+                  });
+              })(posts[pi]);
+            }
+            return chain.then(function () {
+              var i;
+              var work = Promise.resolve();
+              for (i = 0; i < pairs.length; i++) {
+                (function (pair) {
+                  var asset = pair.asset;
+                  var master = pair.master;
+                  var id = asset.recordName;
+                  // Videos stay in listedIds (so prune won't delete their meta if any)
+                  // but we never download them.
+                  if (PS.cloudkit.isVideo(master)) return;
+                  var fp = fingerprintOf(asset, master);
+                  work = work.then(function () {
+                    // Stop starting new downloads while hidden; finish the current item only.
+                    if (!allowBackgroundWork) return null;
+                    return PS.idb.getMeta(id).then(function (old) {
+                      if (!allowBackgroundWork) return null;
+                      if (old && old.fingerprint === fp) {
+                        // Keep blob; still refresh comment/GPS so overlay works after upgrades.
+                        var patched = patchCachedMeta(old, asset, key, fp, postByAsset[id] || null);
+                        if (!patched) return null;
+                        return PS.idb.putMeta(patched);
+                      }
+                      var url = PS.cloudkit.pickJpegMedUrl(asset, master);
+                      if (!url) return null;
+                      // Once download starts, finish resize+store even if we go hidden.
+                      return PS.cloudkit
+                        .downloadBlob(url)
+                        .then(function (blob) {
+                          return PS.image.processForFrame(blob, cfg.sharpen);
+                        })
+                        .then(function (proc) {
+                          if (!proc) return null;
+                          var meta = buildMetaFromAsset(
+                            asset,
+                            master,
+                            key,
+                            fp,
+                            postByAsset[id] || null,
+                            proc
+                          );
                         return PS.idb.putPhoto(id, proc.blob).then(function () {
-                          return PS.idb.putMeta(meta);
+                          return PS.idb.putMeta(meta).then(function () {
+                            // Join the live playlist as soon as each new photo lands
+                            // (sequential cursor picks it up via setIds).
+                            return refreshFromCache(false);
+                          });
                         });
                       })
                       .catch(function () {
                         setSyncWarn(true);
                         return null;
                       });
+                    });
                   });
-                });
-              })(pairs[i]);
-            }
-            return work.then(function () {
-              // Delete ids from this album that vanished
-              return PS.idb.allMeta().then(function (all) {
-                var d = Promise.resolve();
-                var j;
-                for (j = 0; j < all.length; j++) {
-                  if (all[j].album === key && !keep[all[j].id]) {
-                    (function (mid) {
-                      d = d.then(function () {
-                        return PS.idb.del("photos", mid).then(function () {
-                          return PS.idb.del("meta", mid);
-                        });
-                      });
-                    })(all[j].id);
-                  }
-                }
-                return d;
-              });
+                })(pairs[i]);
+              }
+              return work;
             });
           });
         });
