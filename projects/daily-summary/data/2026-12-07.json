@@ -1,0 +1,92 @@
+{
+ "date": "2026-12-07",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Zamračené",
+  "icon": "cloudy",
+  "temp_high_c": -2,
+  "temp_low_c": -5
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "tomas-vesela-veda",
+   "members": [
+    "tomas"
+   ],
+   "title": "Veselá veda",
+   "start": "15:30",
+   "end": "16:30",
+   "all_day": false,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "zobrat",
+   "title": "Zobrať / vybaviť",
+   "items": [
+    {
+     "text": "Zajtra: DOD Trojské gymnázium 14:30–17:30",
+     "detail": "Utorok 8. 12.: deň otvorených dverí na Trojskom gymnáziu 14:30–17:30. Andrej má v tom čase prípravu MAT 15:15–16:45.",
+     "members": [
+      "branislav",
+      "zuzka",
+      "andrej"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nezabudnut",
+   "title": "Nezabudnúť",
+   "items": [
+    {
+     "text": "12. 12.: Vianočné grilovanie"
+    },
+    {
+     "text": "Do 14. 12.: Vianočná zbierka pre seniorov: zabalený darček pod stromček v hale (dobrovoľné)",
+     "detail": "Tipy: ponožky, sviečka, šál, sprchový gél, deka, čaj, kniha; najlepšie unisex. Deti môžu vyrobiť aj prianie."
+    },
+    {
+     "text": "17. 12.: Vianočné stretnutie školy s rodičmi od 16:30",
+     "detail": "Vystúpenie žiakov a malé občerstvenie; vziať si vlastný hrnček alebo pohár."
+    }
+   ]
+  },
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-08",
+    "to": "2026-12-08"
+   },
+   "items": [
+    {
+     "member": "andrej",
+     "text": "Príprava MAT 15:15, baseball Sabat 16:45–18.",
+     "detail": "Utorok 8. 12.: príprava MAT 15:15–16:45 (Gymnázium Českolipská), potom baseball Sabat 16:45–18:00."
+    },
+    {
+     "text": "DOD Trojské gymnázium 14:30–17:30.",
+     "detail": "Utorok 8. 12.: deň otvorených dverí na Trojskom gymnáziu 14:30–17:30."
+    },
+    {
+     "text": "Vyniesť kôš 20:00.",
+     "detail": "Utorok 8. 12. o 20:00: vyniesť kôš."
+    }
+   ]
+  }
+ ]
+}
