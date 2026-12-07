@@ -1,0 +1,171 @@
+{
+ "date": "2026-12-08",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Dážď",
+  "icon": "rain",
+  "temp_high_c": 3,
+  "temp_low_c": -3
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "dod-trojske-gymnazium",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej"
+   ],
+   "title": "DOD Trojské gymnázium",
+   "start": "14:30",
+   "end": "17:30",
+   "all_day": false,
+   "status": "confirmed",
+   "flags": [
+    "conflict"
+   ],
+   "conflict_with": [
+    "andrej-priprava-mat",
+    "andrej-baseball-sabat"
+   ],
+   "notes": [
+    "Andrej má v tom čase prípravu MAT a baseball."
+   ],
+   "reminders": []
+  },
+  {
+   "id": "andrej-priprava-mat",
+   "members": [
+    "andrej"
+   ],
+   "title": "Príprava MAT",
+   "start": "15:15",
+   "end": "16:45",
+   "all_day": false,
+   "status": "confirmed",
+   "flags": [
+    "conflict"
+   ],
+   "conflict_with": [
+    "dod-trojske-gymnazium"
+   ],
+   "notes": [
+    "Gymnázium Českolipská"
+   ],
+   "reminders": []
+  },
+  {
+   "id": "andrej-baseball-sabat",
+   "members": [
+    "andrej"
+   ],
+   "title": "Baseball Sabat",
+   "start": "16:45",
+   "end": "18:00",
+   "all_day": false,
+   "status": "confirmed",
+   "flags": [
+    "conflict"
+   ],
+   "conflict_with": [
+    "dod-trojske-gymnazium"
+   ],
+   "notes": [],
+   "reminders": []
+  },
+  {
+   "id": "vybrat-kos",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Vybrať kôš",
+   "start": "20:00",
+   "end": "21:00",
+   "all_day": false,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "pripomienky",
+   "title": "Pripomienky",
+   "items": [
+    {
+     "member": "tomas",
+     "text": "Družina: vianočná diskotéka 14–15, vyzdvihnúť sa dá bez obmedzenia.",
+     "family": false
+    }
+   ]
+  },
+  {
+   "id": "nezabudnut",
+   "title": "Nezabudnúť",
+   "items": [
+    {
+     "text": "12. 12.: Vianočné grilovanie"
+    },
+    {
+     "text": "Do 14. 12.: Vianočná zbierka pre seniorov: zabalený darček pod stromček v hale (dobrovoľné)",
+     "detail": "Tipy: ponožky, sviečka, šál, sprchový gél, deka, čaj, kniha; najlepšie unisex. Deti môžu vyrobiť aj prianie."
+    },
+    {
+     "text": "15. 12.: Družina: divadlo Vianočný drak, 14–15 sa nedá vyzdvihnúť",
+     "detail": "Predstavenie v družine 14:00–15:00; v tom čase nie je možné dieťa vyzdvihnúť, inak treba dohodu s vychovávateľkou.",
+     "member": "tomas"
+    },
+    {
+     "text": "17. 12.: Vianočné stretnutie školy s rodičmi od 16:30",
+     "detail": "Vystúpenie žiakov a malé občerstvenie; vziať si vlastný hrnček alebo pohár."
+    }
+   ]
+  },
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-09",
+    "to": "2026-12-09"
+   },
+   "items": [
+    {
+     "text": "Prevencia zubár deti 8:00.",
+     "detail": "Streda 9. 12.: preventívna prehliadka u zubára pre deti 8:00–9:00."
+    },
+    {
+     "member": "branislav",
+     "text": "Preventívna prehliadka u praktika 12–13.",
+     "detail": "Streda 9. 12.: preventívna prehliadka u praktického lekára 12:00–13:00.",
+     "family": false
+    },
+    {
+     "member": "tomas",
+     "text": "Angličtina 13:10, tenis 15–16.",
+     "detail": "Streda 9. 12.: angličtina 13:10–13:55, tenis 15:00–16:00."
+    },
+    {
+     "member": "andrej",
+     "text": "Príprava ČJ 15:15, baseball LOB 17–19.",
+     "detail": "Streda 9. 12.: príprava ČJ 15:15–16:45 (Gymnázium Českolipská), baseball LOB Bohnice 17:00–19:00."
+    },
+    {
+     "text": "DOD Českolipská 17–19 (súbeh s baseballom LOB).",
+     "detail": "Streda 9. 12.: deň otvorených dverí na Gymnáziu Českolipská 17:00–19:00, v rovnakom čase má Andrej baseball LOB."
+    }
+   ]
+  }
+ ]
+}
