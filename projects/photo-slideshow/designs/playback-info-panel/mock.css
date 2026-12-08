@@ -1,36 +1,4 @@
-/* Playback info panel — design mock only. Chromium 81–safe CSS (no gap/inset/:is). */
-
-:root {
-  --overlay-bg: rgba(0, 0, 0, 0.38);
-  --overlay-font-size: 23px;
-  --overlay-icon-size: 20px;
-  --overlay-place-opacity: 0.6;
-  --overlay-pad-y: 12px;
-  --overlay-pad-x: 16px;
-
-  --clock-time-size: 64px;
-  --clock-date-size: 34px;
-  --clock-weight: 200;
-  --clock-font: "Roboto", "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --clock-glow: 0 0 18px rgba(0, 0, 0, 0.6), 0 0 37px rgba(0, 0, 0, 0.45);
-  --clock-top: 14px;
-  --clock-left: 16px;
-  --clock-line-gap: 2px;
-
-  /* Panel tokens — align with .shuffle-toast-card */
-  --panel-bg: rgba(0, 0, 0, 0.55);
-  --panel-radius: 22px;
-  --panel-width: 440px;
-  --panel-pad-y: 22px;
-  --panel-pad-x: 26px;
-  --panel-font: "Roboto", "Noto Sans", "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --panel-name-size: 22px;
-  --panel-meta-size: 18px;
-  --panel-total-size: 18px;
-  --panel-track-h: 6px;
-  --panel-marker: 12px;
-  --panel-dim: 0.48;
-}
+/* Approved playback info panel mock — mirrors slideshow.css panel rules. */
 
 html,
 body {
@@ -78,25 +46,25 @@ body {
 
 .clock {
   position: absolute;
-  left: var(--clock-left);
-  top: var(--clock-top);
+  left: 16px;
+  top: 14px;
   z-index: 6;
   color: #fff;
-  font-family: var(--clock-font);
-  font-weight: var(--clock-weight);
-  text-shadow: var(--clock-glow);
+  font-family: "Roboto", "Noto Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 200;
+  text-shadow: 0 0 18px rgba(0, 0, 0, 0.6), 0 0 37px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   line-height: 1.15;
 }
 
 .clock-time {
-  font-size: var(--clock-time-size);
+  font-size: 64px;
   letter-spacing: 0.02em;
 }
 
 .clock-date {
-  margin-top: var(--clock-line-gap);
-  font-size: var(--clock-date-size);
+  margin-top: 2px;
+  font-size: 34px;
   opacity: 0.95;
 }
 
@@ -108,10 +76,10 @@ body {
   z-index: 6;
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
-  padding: var(--overlay-pad-y) var(--overlay-pad-x);
-  background: var(--overlay-bg);
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.38);
   color: #fff;
-  font-size: var(--overlay-font-size);
+  font-size: 23px;
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
@@ -150,25 +118,25 @@ body {
 .overlay-right {
   text-align: right;
   max-width: 28%;
-  opacity: var(--overlay-place-opacity);
+  opacity: 0.6;
 }
 
 .overlay-icon {
   display: inline-block;
-  width: var(--overlay-icon-size);
-  height: var(--overlay-icon-size);
+  width: 20px;
+  height: 20px;
   margin-right: 6px;
   vertical-align: -3px;
 }
 
 .overlay-icon svg {
   display: block;
-  width: var(--overlay-icon-size);
-  height: var(--overlay-icon-size);
+  width: 20px;
+  height: 20px;
   fill: currentColor;
 }
 
-/* ---- playback info panel (proposed) ---- */
+/* ---- approved panel ---- */
 
 .playback-panel {
   position: absolute;
@@ -181,31 +149,51 @@ body {
 }
 
 .playback-panel-card {
-  width: var(--panel-width);
+  width: 550px;
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
-  padding: var(--panel-pad-y) var(--panel-pad-x);
-  background: var(--panel-bg);
-  border-radius: var(--panel-radius);
+  padding: 22px 26px;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 22px;
   color: #fff;
-  font-family: var(--panel-font);
+  font-family: "Roboto", "Noto Sans", "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   font-weight: 400;
 }
 
 .playback-panel-title {
-  font-size: var(--panel-meta-size);
+  font-size: 20px;
+  line-height: 1.2;
   letter-spacing: 0.02em;
   opacity: 0.72;
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   text-align: center;
+}
+
+.playback-panel-mode-icon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  vertical-align: -5px;
+}
+
+.playback-panel-mode-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .playback-album {
   margin: 0 0 14px;
-  opacity: var(--panel-dim);
+  opacity: 0.48;
 }
 
-.playback-album:last-of-type {
+.playback-albums .playback-album:last-child {
   margin-bottom: 12px;
 }
 
@@ -218,13 +206,14 @@ body {
   display: flex;
   -webkit-box-pack: justify;
   justify-content: space-between;
-  -webkit-box-align: baseline;
-  align-items: baseline;
-  margin-bottom: 6px;
+  -webkit-box-align: center;
+  align-items: center;
+  margin-bottom: 4px;
+  min-height: 26px;
 }
 
 .playback-album-name {
-  font-size: var(--panel-name-size);
+  font-size: 22px;
   line-height: 1.2;
   letter-spacing: 0.01em;
   min-width: 0;
@@ -234,19 +223,50 @@ body {
   padding-right: 12px;
 }
 
-.playback-album-count {
-  font-size: var(--panel-meta-size);
-  opacity: 0.85;
-  white-space: nowrap;
+.playback-album-status {
   -webkit-box-flex: 0;
   flex: 0 0 auto;
+  font-size: 18px;
+  line-height: 1.2;
+  opacity: 0.85;
+  white-space: nowrap;
 }
 
-.playback-album-cache {
-  font-size: var(--panel-meta-size);
-  opacity: 0.7;
-  margin: 0 0 8px;
-  letter-spacing: 0.01em;
+.playback-album-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 7px;
+  vertical-align: -2px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  -webkit-animation: playback-spin 0.8s linear infinite;
+  animation: playback-spin 0.8s linear infinite;
+}
+
+@-webkit-keyframes playback-spin {
+  from {
+    -webkit-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  to {
+    -webkit-transform: rotate(360deg);
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes playback-spin {
+  from {
+    -webkit-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  to {
+    -webkit-transform: rotate(360deg);
+    transform: rotate(360deg);
+  }
 }
 
 .playback-track-row {
@@ -260,10 +280,10 @@ body {
   position: relative;
   -webkit-box-flex: 1;
   flex: 1 1 auto;
-  height: var(--panel-track-h);
+  height: 6px;
   background: rgba(255, 255, 255, 0.18);
   border-radius: 3px;
-  overflow: visible;
+  overflow: hidden;
   margin-right: 12px;
 }
 
@@ -273,35 +293,15 @@ body {
   top: 0;
   bottom: 0;
   background: rgba(255, 255, 255, 0.55);
-  border-radius: 3px;
+  border-radius: 3px 0 0 3px;
 }
 
 .playback-album.is-current .playback-track-fill {
   background: rgba(255, 255, 255, 0.82);
 }
 
-.playback-track-marker {
-  position: absolute;
-  top: 50%;
-  width: var(--panel-marker);
-  height: var(--panel-marker);
-  margin-left: -6px;
-  margin-top: -6px;
-  background: #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
-}
-
-.playback-album:not(.is-current) .playback-track-marker {
-  opacity: 0.55;
-  width: 8px;
-  height: 8px;
-  margin-left: -4px;
-  margin-top: -4px;
-}
-
 .playback-pos {
-  font-size: var(--panel-meta-size);
+  font-size: 21px;
   opacity: 0.9;
   white-space: nowrap;
   -webkit-box-flex: 0;
@@ -315,33 +315,13 @@ body {
 }
 
 .playback-total {
-  margin-top: 2px;
-  padding-top: 12px;
+  margin-top: 4px;
+  padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: var(--panel-total-size);
+  font-size: 21px;
   opacity: 0.78;
   text-align: center;
   letter-spacing: 0.01em;
-}
-
-.playback-cycle {
-  margin: 0 0 14px;
-  text-align: center;
-}
-
-.playback-cycle-label {
-  font-size: var(--panel-meta-size);
-  opacity: 0.72;
-  margin-bottom: 8px;
-}
-
-.playback-cycle .playback-track-row {
-  max-width: 100%;
-}
-
-/* Dev-only caption; hidden in review screenshots. */
-.scene-tag {
-  display: none;
 }
 
 .index-page {
@@ -351,7 +331,6 @@ body {
   overflow: auto;
   background: #111;
   color: #eee;
-  font-family: var(--panel-font);
   font-size: 20px;
   line-height: 1.5;
 }

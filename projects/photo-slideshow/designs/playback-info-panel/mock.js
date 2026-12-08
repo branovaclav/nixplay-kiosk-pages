@@ -1,6 +1,18 @@
-/* Design mock helpers — ES5. Synthetic backdrop only; no real photos. */
+/* Approved design mock — synthetic backdrop + invented album names. ES5. */
 (function () {
   "use strict";
+
+  var ICON_SHUFFLE_ON =
+    '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<path d="M6 16H14C26 16 22 33 34 33H42M34 27L42 33L34 39"/>' +
+    '<path d="M6 33H14C26 33 22 16 34 16H42M34 10L42 16L34 22"/>' +
+    "</svg>";
+
+  var ICON_SHUFFLE_OFF =
+    '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<path d="M6 16H42M34 10L42 16L34 22"/>' +
+    '<path d="M6 33H42M34 27L42 33L34 39"/>' +
+    "</svg>";
 
   function paintDemoPhoto(canvas) {
     var ctx = canvas.getContext("2d");
@@ -52,18 +64,14 @@
   }
 
   function albumRow(a) {
-    var cacheHtml = "";
-    if (a.ready != null && a.ready < a.total) {
-      cacheHtml =
-        '<div class="playback-album-cache">' +
-        a.ready +
-        " / " +
-        a.total +
-        " pripravených</div>";
+    var status = "";
+    if (a.processing) {
+      status =
+        '<div class="playback-album-status">' +
+        '<span class="playback-album-spinner" aria-hidden="true"></span>' +
+        "procesujem</div>";
     }
     var cls = "playback-album" + (a.current ? " is-current" : "");
-    var pos = a.pos;
-    var fill = pct(pos, a.total);
     return (
       '<div class="' +
       cls +
@@ -72,24 +80,18 @@
       '<div class="playback-album-name">' +
       a.name +
       "</div>" +
-      '<div class="playback-album-count">' +
-      a.total +
-      " fotiek</div>" +
+      status +
       "</div>" +
-      cacheHtml +
       '<div class="playback-track-row">' +
       '<div class="playback-track">' +
       '<div class="playback-track-fill" style="width:' +
-      fill +
-      '%"></div>' +
-      '<div class="playback-track-marker" style="left:' +
-      fill +
+      pct(a.pos, a.count) +
       '%"></div>' +
       "</div>" +
       '<div class="playback-pos">' +
-      pos +
+      a.pos +
       " / " +
-      a.total +
+      a.count +
       "</div>" +
       "</div>" +
       "</div>"
@@ -97,100 +99,71 @@
   }
 
   function renderPanel(scene) {
-    var html = "";
-    var i;
+    var icon = scene.modeShuffle ? ICON_SHUFFLE_ON : ICON_SHUFFLE_OFF;
+    var modeLabel = scene.modeShuffle ? "Náhodne" : "Postupne";
     var total = 0;
-    for (i = 0; i < scene.albums.length; i++) total += scene.albums[i].total;
+    var i;
+    for (i = 0; i < scene.albums.length; i++) total += scene.albums[i].count;
 
-    html += '<div class="playback-panel-card">';
-
-    if (scene.mode === "shuffle") {
-      html += '<div class="playback-panel-title">Náhodne</div>';
-      html +=
-        '<div class="playback-cycle">' +
-        '<div class="playback-cycle-label">Zobrazených v tomto kole</div>' +
-        '<div class="playback-track-row">' +
-        '<div class="playback-track">' +
-        '<div class="playback-track-fill" style="width:' +
-        pct(scene.cycleShown, total) +
-        '%"></div>' +
-        '<div class="playback-track-marker" style="left:' +
-        pct(scene.cycleShown, total) +
-        '%"></div>' +
-        "</div>" +
-        '<div class="playback-pos">' +
-        scene.cycleShown +
-        " / " +
-        total +
-        "</div>" +
-        "</div>" +
-        "</div>";
-    } else {
-      html += '<div class="playback-panel-title">Postupne</div>';
-    }
+    var html =
+      '<div class="playback-panel-card">' +
+      '<div class="playback-panel-title">' +
+      '<span class="playback-panel-mode-icon" aria-hidden="true">' +
+      icon +
+      "</span>" +
+      modeLabel +
+      "</div>" +
+      '<div class="playback-albums">';
 
     for (i = 0; i < scene.albums.length; i++) {
       html += albumRow(scene.albums[i]);
     }
 
-    html += '<div class="playback-total">Spolu ' + total + " fotiek</div>";
-    html += "</div>";
+    html +=
+      "</div>" +
+      '<div class="playback-total">Spolu ' +
+      total +
+      " fotografií</div></div>";
     return html;
   }
 
   var SCENES = {
     a: {
-      id: "a",
-      label: "a · Postupne · 2 albumy · všetko v cache",
-      mode: "sequential",
+      modeShuffle: false,
       albums: [
-        { name: "Dovolenka 2025", total: 286, pos: 286, ready: 286, current: false },
-        { name: "Víkendy", total: 140, pos: 57, ready: 140, current: true },
+        { name: "Dovolenka 2025", count: 286, pos: 286, processing: false, current: false },
+        { name: "Víkendy", count: 140, pos: 57, processing: false, current: true },
       ],
     },
     b: {
-      id: "b",
-      label: "b · Postupne · 3 albumy · jedno sa ešte pripravuje",
-      mode: "sequential",
+      modeShuffle: false,
       albums: [
-        { name: "Dovolenka 2025", total: 286, pos: 286, ready: 286, current: false },
-        { name: "Víkendy", total: 140, pos: 57, ready: 140, current: true },
-        { name: "Rodinné", total: 98, pos: 0, ready: 42, current: false },
+        { name: "Dovolenka 2025", count: 286, pos: 286, processing: false, current: false },
+        { name: "Víkendy", count: 140, pos: 57, processing: false, current: true },
+        { name: "Rodinné", count: 98, pos: 0, processing: true, current: false },
       ],
     },
     c: {
-      id: "c",
-      label: "c · Náhodne · priebeh kola",
-      mode: "shuffle",
-      cycleShown: 184,
+      modeShuffle: true,
       albums: [
-        { name: "Dovolenka 2025", total: 286, pos: 98, ready: 286, current: false },
-        { name: "Víkendy", total: 140, pos: 61, ready: 140, current: true },
-        { name: "Rodinné", total: 98, pos: 25, ready: 98, current: false },
+        { name: "Dovolenka 2025", count: 286, pos: 98, processing: false, current: false },
+        { name: "Víkendy", count: 140, pos: 61, processing: false, current: true },
+        { name: "Rodinné", count: 98, pos: 25, processing: false, current: false },
       ],
     },
   };
 
-  function sceneFromPage() {
-    var el = document.body;
-    var key = (el.getAttribute("data-scene") || "a").toLowerCase();
-    return SCENES[key] || SCENES.a;
-  }
-
   function boot() {
-    var scene = sceneFromPage();
+    var key = (document.body.getAttribute("data-scene") || "a").toLowerCase();
+    var scene = SCENES[key] || SCENES.a;
     var canvas = document.createElement("canvas");
     var url = paintDemoPhoto(canvas);
     var blur = document.getElementById("photoBlur");
     var sharp = document.getElementById("photoSharp");
     if (blur) blur.src = url;
     if (sharp) sharp.src = url;
-
     var panel = document.getElementById("playbackPanel");
     if (panel) panel.innerHTML = renderPanel(scene);
-
-    var tag = document.getElementById("sceneTag");
-    if (tag) tag.textContent = scene.label;
   }
 
   if (document.readyState === "loading") {
