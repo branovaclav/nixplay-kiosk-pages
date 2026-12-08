@@ -736,5 +736,169 @@ test("buildSequentialOrder matches album-then-date and ignores foreign albums", 
   ]);
 });
 
+// ---- playback info panel model ----
+PS = loadLib("lib/playback-panel.js");
+
+test("playback panel name fallback Nepomenovaný", function () {
+  var pp = PS.playbackPanel;
+  assert.strictEqual(pp.displayName(null), "Nepomenovaný");
+  assert.strictEqual(pp.displayName(""), "Nepomenovaný");
+  assert.strictEqual(pp.displayName("   "), "Nepomenovaný");
+  assert.strictEqual(pp.displayName("Víkendy"), "Víkendy");
+  assert.strictEqual(pp.FALLBACK_NAME, "Nepomenovaný");
+});
+
+test("playback panel shareTitleFromResolved reads string or value object", function () {
+  var pp = PS.playbackPanel;
+  assert.strictEqual(pp.shareTitleFromResolved(null), "");
+  assert.strictEqual(pp.shareTitleFromResolved({}), "");
+  assert.strictEqual(pp.shareTitleFromResolved({ share: { title: "Dovolenka" } }), "Dovolenka");
+  assert.strictEqual(
+    pp.shareTitleFromResolved({ share: { title: { value: "Rodinné" } } }),
+    "Rodinné"
+  );
+});
+
+test("playback panel triggers: resume after hide; labels-on only", function () {
+  var pp = PS.playbackPanel;
+  assert.strictEqual(pp.shouldShowOnResume(false), false);
+  assert.strictEqual(pp.shouldShowOnResume(true), true);
+  assert.strictEqual(pp.shouldShowOnOverlayToggle(false, true), true);
+  assert.strictEqual(pp.shouldShowOnOverlayToggle(true, false), false);
+  assert.strictEqual(pp.shouldShowOnOverlayToggle(true, true), false);
+  assert.strictEqual(pp.shouldShowOnOverlayToggle(false, false), false);
+  assert.strictEqual(pp.DWELL_MS, 3500);
+});
+
+test("playback panel Postupne positions: finished full, current index, later zero", function () {
+  var pp = PS.playbackPanel;
+  var metas = [
+    { id: "a1", album: "A" },
+    { id: "a2", album: "A" },
+    { id: "a3", album: "A" },
+    { id: "b1", album: "B" },
+    { id: "b2", album: "B" },
+    { id: "c1", album: "C" },
+  ];
+  var idOrder = ["a1", "a2", "a3", "b1", "b2", "c1"];
+  var model = pp.buildModel({
+    albums: ["A", "B", "C"],
+    titles: { A: "Dovolenka 2025", B: "Víkendy", C: "" },
+    metas: metas,
+    expectedCounts: { A: 3, B: 2, C: 1 },
+    modeShuffle: false,
+    currentId: "b2",
+    idOrder: idOrder,
+    remainingIds: ["c1"],
+    allCycleIds: idOrder,
+  });
+  assert.strictEqual(model.modeShuffle, false);
+  assert.strictEqual(model.total, 6);
+  assert.strictEqual(model.albums.length, 3);
+  assert.strictEqual(model.albums[0].name, "Dovolenka 2025");
+  assert.strictEqual(model.albums[0].pos, 3);
+  assert.strictEqual(model.albums[0].count, 3);
+  assert.strictEqual(model.albums[0].current, false);
+  assert.strictEqual(model.albums[0].processing, false);
+  assert.strictEqual(model.albums[1].name, "Víkendy");
+  assert.strictEqual(model.albums[1].pos, 2);
+  assert.strictEqual(model.albums[1].count, 2);
+  assert.strictEqual(model.albums[1].current, true);
+  assert.strictEqual(model.albums[2].name, "Nepomenovaný");
+  assert.strictEqual(model.albums[2].pos, 0);
+  assert.strictEqual(model.albums[2].count, 1);
+  assert.strictEqual(model.albums[2].current, false);
+});
+
+test("playback panel processing flag when ready < expected", function () {
+  var pp = PS.playbackPanel;
+  var metas = [
+    { id: "a1", album: "A" },
+    { id: "b1", album: "B" },
+  ];
+  var model = pp.buildModel({
+    albums: ["A", "B"],
+    titles: { A: "Alpha", B: "Beta" },
+    metas: metas,
+    expectedCounts: { A: 1, B: 5 },
+    modeShuffle: false,
+    currentId: "a1",
+    idOrder: ["a1", "b1"],
+    remainingIds: ["b1"],
+    allCycleIds: ["a1", "b1"],
+  });
+  assert.strictEqual(model.albums[0].processing, false);
+  assert.strictEqual(model.albums[1].processing, true);
+  assert.strictEqual(model.albums[1].count, 5);
+  assert.strictEqual(model.total, 6);
+});
+
+test("playback panel Náhodne uses already-shown counts per album", function () {
+  var pp = PS.playbackPanel;
+  var metas = [
+    { id: "a1", album: "A" },
+    { id: "a2", album: "A" },
+    { id: "a3", album: "A" },
+    { id: "b1", album: "B" },
+    { id: "b2", album: "B" },
+    { id: "c1", album: "C" },
+  ];
+  // Shown this cycle: a1, a2, b1 (current). Remaining: a3, b2, c1.
+  var all = ["a1", "a2", "a3", "b1", "b2", "c1"];
+  var remaining = ["a3", "b2", "c1"];
+  var model = pp.buildModel({
+    albums: ["A", "B", "C"],
+    titles: { A: "A", B: "B", C: "C" },
+    metas: metas,
+    expectedCounts: { A: 3, B: 2, C: 1 },
+    modeShuffle: true,
+    currentId: "b1",
+    idOrder: all,
+    remainingIds: remaining,
+    allCycleIds: all,
+  });
+  assert.strictEqual(model.modeShuffle, true);
+  assert.strictEqual(model.albums[0].pos, 2);
+  assert.strictEqual(model.albums[0].current, false);
+  assert.strictEqual(model.albums[1].pos, 1);
+  assert.strictEqual(model.albums[1].current, true);
+  assert.strictEqual(model.albums[2].pos, 0);
+  assert.strictEqual(model.albums[2].current, false);
+});
+
+test("playback panel renderCardHtml has mode icon, procesujem, no cycle block", function () {
+  var pp = PS.playbackPanel;
+  var iconOn = '<svg id="on"></svg>';
+  var iconOff = '<svg id="off"></svg>';
+  var html = pp.renderCardHtml(
+    {
+      modeShuffle: false,
+      total: 10,
+      albums: [
+        { name: "A", pos: 3, count: 3, processing: false, current: false },
+        { name: "B", pos: 1, count: 7, processing: true, current: true },
+      ],
+    },
+    iconOn,
+    iconOff
+  );
+  assert.ok(html.indexOf("Postupne") >= 0);
+  assert.ok(html.indexOf('id="off"') >= 0);
+  assert.ok(html.indexOf("procesujem") >= 0);
+  assert.ok(html.indexOf("playback-album-spinner") >= 0);
+  assert.ok(html.indexOf("Spolu 10 fotografií") >= 0);
+  assert.ok(html.indexOf("fotiek") < 0);
+  assert.ok(html.indexOf("pripravených") < 0);
+  assert.ok(html.indexOf("Zobrazených v tomto kole") < 0);
+  assert.ok(html.indexOf("is-current") >= 0);
+  var shuffleHtml = pp.renderCardHtml(
+    { modeShuffle: true, total: 1, albums: [{ name: "X", pos: 0, count: 1, processing: false, current: true }] },
+    iconOn,
+    iconOff
+  );
+  assert.ok(shuffleHtml.indexOf("Náhodne") >= 0);
+  assert.ok(shuffleHtml.indexOf('id="on"') >= 0);
+});
+
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

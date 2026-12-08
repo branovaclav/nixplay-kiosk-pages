@@ -35,7 +35,15 @@
   var toastEl;
   var toastIconEl;
   var toastLabelEl;
+  var playbackPanelEl;
+  var playbackPanelCardEl;
   var syncDot;
+  /** Share titles + listed downloadable counts (persisted). */
+  var albumTitles = {};
+  var albumExpectedCounts = {};
+  /** After the first enterHidden, resume may show the playback panel. */
+  var everHidden = false;
+  var playbackPanelTimer = null;
 
   // Inline SVGs for the brief Tab toast (Chromium 81–safe stroke icons).
   // Paired Material/iOS-style glyphs: same left starts + same right arrowheads;
@@ -491,6 +499,103 @@
     }, 1500);
   }
 
+  function hidePlaybackPanel() {
+    if (playbackPanelTimer) {
+      clearTimeout(playbackPanelTimer);
+      playbackPanelTimer = null;
+    }
+    if (playbackPanelEl) {
+      playbackPanelEl.className = "playback-panel";
+      playbackPanelEl.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function playbackPanelInput() {
+    var albums = configuredAlbums();
+    var metas = [];
+    var id;
+    for (id in metasById) {
+      if (metasById.hasOwnProperty(id)) metas.push(metasById[id]);
+    }
+    var remaining = [];
+    var allCycle = idOrder.slice();
+    if (modeShuffle && shuffleBag) {
+      remaining = shuffleBag.peekRemaining();
+      var st = shuffleBag.toState();
+      if (st && st.all) allCycle = st.all.slice();
+    } else if (sequentialCursor) {
+      remaining = sequentialCursor.peekRemaining();
+      var sst = sequentialCursor.toState();
+      if (sst && sst.all) allCycle = sst.all.slice();
+    }
+    return {
+      albums: albums,
+      titles: albumTitles,
+      metas: metas,
+      expectedCounts: albumExpectedCounts,
+      modeShuffle: modeShuffle,
+      currentId: currentId,
+      idOrder: idOrder,
+      remainingIds: remaining,
+      allCycleIds: allCycle,
+    };
+  }
+
+  function showPlaybackPanel() {
+    if (!playbackPanelEl || !playbackPanelCardEl || !PS.playbackPanel) return;
+    if (!configuredAlbums().length) return;
+    var model = PS.playbackPanel.buildModel(playbackPanelInput());
+    if (!model.albums.length) return;
+    playbackPanelCardEl.innerHTML = PS.playbackPanel.renderCardHtml(
+      model,
+      ICON_SHUFFLE_ON,
+      ICON_SHUFFLE_OFF
+    );
+    playbackPanelEl.className = "playback-panel is-on";
+    playbackPanelEl.setAttribute("aria-hidden", "false");
+    if (playbackPanelTimer) clearTimeout(playbackPanelTimer);
+    playbackPanelTimer = setTimeout(function () {
+      playbackPanelTimer = null;
+      if (playbackPanelEl) {
+        playbackPanelEl.className = "playback-panel";
+        playbackPanelEl.setAttribute("aria-hidden", "true");
+      }
+    }, PS.playbackPanel.DWELL_MS);
+  }
+
+  function persistAlbumInfo() {
+    return PS.idb.putState("albums", {
+      titles: albumTitles,
+      expectedCounts: albumExpectedCounts,
+    });
+  }
+
+  function loadAlbumInfo() {
+    return PS.idb.getState("albums").then(function (s) {
+      if (!s) return;
+      if (s.titles && typeof s.titles === "object") albumTitles = s.titles;
+      if (s.expectedCounts && typeof s.expectedCounts === "object") {
+        albumExpectedCounts = s.expectedCounts;
+      }
+    });
+  }
+
+  function rememberAlbumTitle(key, resolved) {
+    var title = PS.playbackPanel.shareTitleFromResolved(resolved);
+    albumTitles[key] = title;
+  }
+
+  function rememberAlbumExpected(key, listed) {
+    var pairs = listed && listed.pairs ? listed.pairs : listed || [];
+    var n = 0;
+    var i;
+    for (i = 0; i < pairs.length; i++) {
+      if (pairs[i] && pairs[i].master && PS.cloudkit.isVideo(pairs[i].master)) continue;
+      if (pairs[i] && pairs[i].asset) n++;
+    }
+    albumExpectedCounts[key] = n;
+  }
+
   function onKey(e) {
     if (e.repeat) return;
     var now = Date.now();
@@ -508,8 +613,12 @@
     e.stopPropagation();
     lastKeyAt = now;
     if (isEnter) {
+      var wasOn = overlayOn;
       overlayOn = !overlayOn;
       setChromeVisible(overlayOn);
+      if (PS.playbackPanel.shouldShowOnOverlayToggle(wasOn, overlayOn)) {
+        showPlaybackPanel();
+      }
       persistUiState();
       return;
     }
@@ -557,6 +666,9 @@
     } else {
       armTimer();
     }
+    if (PS.playbackPanel.shouldShowOnResume(everHidden)) {
+      showPlaybackPanel();
+    }
     // Sync on visible only if interrupted or last full sync is stale (few hours).
     maybeSyncOnVisible();
   }
@@ -565,11 +677,13 @@
     pageHidden = true;
     paused = true;
     allowBackgroundWork = false;
+    everHidden = true;
     setPausedAttr(true);
     restoreGeneration++;
     clearRestoreWatch();
     clearTimeout(timer);
     timer = null;
+    hidePlaybackPanel();
     stopClock();
     if (PS.geo && PS.geo.setPaused) PS.geo.setPaused(true);
     if (syncInFlight) {
@@ -747,11 +861,14 @@
 
   function syncAlbum(key) {
     return PS.cloudkit.resolveAlbum(key).then(function (resolved) {
+      rememberAlbumTitle(key, resolved);
       var ctx = PS.cloudkit.sharedBase(resolved, key);
       return PS.cloudkit.listAssets(ctx).then(function (listed) {
         // Backward-safe: older listAssets returned a bare pairs array.
         var pairs = listed && listed.pairs ? listed.pairs : listed || [];
         var listingComplete = listed && typeof listed.complete === "boolean" ? listed.complete : pairs.length > 0;
+        rememberAlbumExpected(key, listed);
+        persistAlbumInfo();
         var listedIds = [];
         var li;
         for (li = 0; li < pairs.length; li++) {
@@ -994,6 +1111,8 @@
     toastEl = $("#shuffleToast");
     toastIconEl = $("#shuffleToastIcon");
     toastLabelEl = $("#shuffleToastLabel");
+    playbackPanelEl = $("#playbackPanel");
+    playbackPanelCardEl = $("#playbackPanelCard");
     syncDot = $("#syncDot");
 
     layerA.style.transition = "opacity " + fadeMs + "ms linear";
@@ -1032,7 +1151,12 @@
       ready = Promise.all([
         showOsmCreditSplash(),
         PS.demo.seed(PS.idb, PS.image).then(function () {
-          return loadUiState();
+          return loadUiState().then(function () {
+            // Invented demo title only — never a real share name.
+            albumTitles = { demo: "Demo album" };
+            albumExpectedCounts = { demo: 4 };
+            return persistAlbumInfo();
+          });
         }),
       ]);
     } else {
@@ -1048,6 +1172,7 @@
       ready = Promise.all([
         showOsmCreditSplash(),
         loadUiState(),
+        loadAlbumInfo(),
         loadSyncState(),
         purgeForeignAlbums(),
       ]);

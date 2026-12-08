@@ -78,6 +78,7 @@ def _copy_static_project(project_id, skip_names=None):
             "tests",
             "tools",
             "notes",
+            "designs",  # local mocks / previews — not for the frame
         }
     )
     src = os.path.join(PROJECTS, project_id)
