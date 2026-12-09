@@ -5,7 +5,7 @@
 (function (global) {
   "use strict";
 
-  var DWELL_MS = 3500;
+  var DWELL_MS = 5000;
   var FALLBACK_NAME = "Nepomenovaný";
 
   /** Trim; empty / missing → Nepomenovaný. */
@@ -15,17 +15,31 @@
     return s ? s : FALLBACK_NAME;
   }
 
-  /**
-   * CloudKit resolve payload → share title string (or "").
-   * Accepts share.title as a plain string or { value: "…" }.
-   */
-  function shareTitleFromResolved(resolved) {
-    if (!resolved || !resolved.share) return "";
-    var t = resolved.share.title;
+  function titleFromValue(t) {
     if (t == null) return "";
     if (typeof t === "string") return t;
     if (typeof t === "object" && t.value != null) return String(t.value);
     return String(t);
+  }
+
+  /**
+   * CloudKit resolve payload → share title string (or "").
+   * Live shape: share.fields["cloudkit.title"].value.
+   * Older / fixture shapes: share.title as a string or { value: "…" }.
+   */
+  function shareTitleFromResolved(resolved) {
+    if (!resolved || !resolved.share) return "";
+    var share = resolved.share;
+    var fields = share.fields;
+    if (fields && fields["cloudkit.title"]) {
+      var fromFields = titleFromValue(fields["cloudkit.title"]);
+      if (fromFields) return fromFields;
+    }
+    if (share.title != null) {
+      var fromTitle = titleFromValue(share.title);
+      if (fromTitle) return fromTitle;
+    }
+    return "";
   }
 
   /** Labels-on only; turning labels off must not show the panel. */

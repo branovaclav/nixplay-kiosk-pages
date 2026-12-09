@@ -587,13 +587,9 @@
 
   function rememberAlbumExpected(key, listed) {
     var pairs = listed && listed.pairs ? listed.pairs : listed || [];
-    var n = 0;
-    var i;
-    for (i = 0; i < pairs.length; i++) {
-      if (pairs[i] && pairs[i].master && PS.cloudkit.isVideo(pairs[i].master)) continue;
-      if (pairs[i] && pairs[i].asset) n++;
-    }
-    albumExpectedCounts[key] = n;
+    // Only photos the slideshow can show (usable public.jpeg); videos / no-JPEG stay out
+    // so "procesujem" ends when every showable photo is ready.
+    albumExpectedCounts[key] = PS.cloudkit.countExpectedPhotos(pairs);
   }
 
   function onKey(e) {
@@ -752,15 +748,7 @@
   /* ---------- sync (real albums) ---------- */
 
   function fingerprintOf(asset, master) {
-    var ck = PS.cloudkit;
-    var mod = asset.modified && asset.modified.timestamp;
-    var fp =
-      ck.fieldVal(asset, "resJPEGMedRes") &&
-      ck.fieldVal(asset, "resJPEGMedRes").fileChecksum;
-    if (!fp && ck.fieldVal(master, "resJPEGMedRes")) {
-      fp = ck.fieldVal(master, "resJPEGMedRes").fileChecksum;
-    }
-    return String(mod || "") + "|" + String(fp || "");
+    return PS.cloudkit.preferredFingerprint(asset, master);
   }
 
   function buildMetaFromAsset(asset, master, key, fp, postId, proc) {
@@ -940,28 +928,42 @@
                   // Videos stay in listedIds (so prune won't delete their meta if any)
                   // but we never download them.
                   if (PS.cloudkit.isVideo(master)) return;
-                  var fp = fingerprintOf(asset, master);
+                  var candidates = PS.cloudkit.listJpegCandidates(asset, master);
+                  // Permanent skip: nothing Chromium 81 can show — do not hold procesujem.
+                  if (!candidates.length) return;
+                  var preferredFp = fingerprintOf(asset, master);
                   work = work.then(function () {
                     // Stop starting new downloads while hidden; finish the current item only.
                     if (!allowBackgroundWork) return null;
                     return PS.idb.getMeta(id).then(function (old) {
                       if (!allowBackgroundWork) return null;
-                      if (old && old.fingerprint === fp) {
+                      if (old && old.fingerprint === preferredFp) {
                         // Keep blob; still refresh comment/GPS so overlay works after upgrades.
-                        var patched = patchCachedMeta(old, asset, key, fp, postByAsset[id] || null);
+                        var patched = patchCachedMeta(
+                          old,
+                          asset,
+                          key,
+                          preferredFp,
+                          postByAsset[id] || null
+                        );
                         if (!patched) return null;
                         return PS.idb.putMeta(patched);
                       }
-                      var url = PS.cloudkit.pickJpegMedUrl(asset, master);
-                      if (!url) return null;
-                      // Once download starts, finish resize+store even if we go hidden.
+                      // Once a download starts, finish resize+store even if we go hidden.
+                      // On failure, fall through to the next size (JPEG only).
                       return PS.cloudkit
-                        .downloadBlob(url)
-                        .then(function (blob) {
-                          return PS.image.processForFrame(blob, cfg.sharpen);
+                        .tryJpegCandidates(candidates, function (cand) {
+                          return PS.cloudkit.downloadBlob(cand.url).then(function (blob) {
+                            return PS.image.processForFrame(blob, cfg.sharpen);
+                          });
                         })
-                        .then(function (proc) {
-                          if (!proc) return null;
+                        .then(function (got) {
+                          if (!got || !got.result) {
+                            setSyncWarn(true);
+                            return null;
+                          }
+                          var proc = got.result;
+                          var fp = PS.cloudkit.fingerprintFor(asset, got.candidate.checksum);
                           var meta = buildMetaFromAsset(
                             asset,
                             master,
@@ -970,18 +972,14 @@
                             postByAsset[id] || null,
                             proc
                           );
-                        return PS.idb.putPhoto(id, proc.blob).then(function () {
-                          return PS.idb.putMeta(meta).then(function () {
-                            // Join the live playlist as soon as each new photo lands
-                            // (sequential cursor picks it up via setIds).
-                            return refreshFromCache(false);
+                          return PS.idb.putPhoto(id, proc.blob).then(function () {
+                            return PS.idb.putMeta(meta).then(function () {
+                              // Join the live playlist as soon as each new photo lands
+                              // (sequential cursor picks it up via setIds).
+                              return refreshFromCache(false);
+                            });
                           });
                         });
-                      })
-                      .catch(function () {
-                        setSyncWarn(true);
-                        return null;
-                      });
                     });
                   });
                 })(pairs[i]);
@@ -1076,14 +1074,14 @@
     return PS.idb.allMeta().then(function (metas) {
       rebuildOrder(metas);
       if (!idOrder.length) {
-        if (startPlayback) showStatus("Načítavam fotky…");
+        if (startPlayback) showStatus("Načítavam fotografie...");
         return null;
       }
       if (!startPlayback && currentId) return null;
       var startId = currentId && metasById[currentId] ? currentId : pickNextId();
       return prepareId(startId).then(function (prep) {
         if (!prep) {
-          showStatus("Načítavam fotky…");
+          showStatus("Načítavam fotografie...");
           return null;
         }
         return showPrepared(prep, true).then(function () {
@@ -1147,7 +1145,7 @@
       intervalMs = (cfg.interval || 5) * 1000;
       fadeMs = (cfg.fade || 0.6) * 1000;
       applyClockFont(cfg.clockFont);
-      showStatus("Načítavam fotky…");
+      showStatus("Načítavam fotografie...");
       ready = Promise.all([
         showOsmCreditSplash(),
         PS.demo.seed(PS.idb, PS.image).then(function () {
@@ -1168,7 +1166,7 @@
       intervalMs = (cfg.interval || 5) * 1000;
       fadeMs = (cfg.fade || 0.6) * 1000;
       applyClockFont(cfg.clockFont);
-      showStatus("Načítavam fotky…");
+      showStatus("Načítavam fotografie...");
       ready = Promise.all([
         showOsmCreditSplash(),
         loadUiState(),
@@ -1218,7 +1216,7 @@
       })
       .catch(function () {
         setSyncWarn(true);
-        showStatus("Načítavam fotky…");
+        showStatus("Načítavam fotografie...");
       });
   }
 
