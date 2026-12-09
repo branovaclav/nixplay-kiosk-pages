@@ -10,6 +10,7 @@ var vm = require("vm");
 var ROOT = path.join(__dirname, "..");
 var failed = 0;
 var passed = 0;
+var pending = [];
 
 function loadLib(rel) {
   var code = fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -26,7 +27,23 @@ function loadLib(rel) {
 
 function test(name, fn) {
   try {
-    fn();
+    var result = fn();
+    if (result && typeof result.then === "function") {
+      pending.push(
+        result.then(
+          function () {
+            passed++;
+            console.log("  ok  " + name);
+          },
+          function (e) {
+            failed++;
+            console.log("  FAIL " + name);
+            console.log("       " + (e && e.stack ? e.stack : e));
+          }
+        )
+      );
+      return;
+    }
     passed++;
     console.log("  ok  " + name);
   } catch (e) {
@@ -338,6 +355,167 @@ test("pairAssetAndMasterRecords: skips asset when master missing on page", funct
   var pairs = ck.pairAssetAndMasterRecords(recs);
   assert.strictEqual(pairs.length, 1);
   assert.strictEqual(pairs[0].asset.recordName, "A1");
+});
+
+function withRes(rec, resField, opts) {
+  opts = opts || {};
+  var out = {
+    recordName: rec.recordName,
+    recordType: rec.recordType,
+    fields: {},
+  };
+  var k;
+  for (k in rec.fields) {
+    if (rec.fields.hasOwnProperty(k)) out.fields[k] = rec.fields[k];
+  }
+  if (opts.itemType) out.fields.itemType = { value: opts.itemType };
+  out.fields[resField] = {
+    value: {
+      downloadURL: opts.url || "https://example.test/" + resField,
+      fileChecksum: opts.checksum || "ck-" + resField,
+      size: opts.size || 1000,
+    },
+  };
+  if (opts.fileType != null) {
+    var typeField = resField.slice(0, -3) + "FileType";
+    out.fields[typeField] = { value: opts.fileType };
+  }
+  if (opts.modified != null) {
+    out.modified = { timestamp: opts.modified };
+  }
+  return out;
+}
+
+test("listJpegCandidates: preferred order asset med → asset full → master med → master original", function () {
+  var ck = loadCloudkit();
+  var master = withRes(synthMaster("M1"), "resJPEGMedRes", { checksum: "m-med" });
+  master = withRes(master, "resOriginalRes", {
+    checksum: "m-orig",
+    fileType: "public.jpeg",
+    itemType: "public.jpeg",
+  });
+  var asset = withRes(synthAsset("A1", "M1"), "resJPEGMedRes", { checksum: "a-med" });
+  asset = withRes(asset, "resJPEGFullRes", { checksum: "a-full" });
+  var cands = ck.listJpegCandidates(asset, master);
+  assert.strictEqual(cands.length, 4);
+  assert.strictEqual(cands[0].kind, "assetMed");
+  assert.strictEqual(cands[0].checksum, "a-med");
+  assert.strictEqual(cands[0].isMedJpeg, true);
+  assert.strictEqual(cands[1].kind, "assetFull");
+  assert.strictEqual(cands[2].kind, "masterMed");
+  assert.strictEqual(cands[3].kind, "masterOriginal");
+});
+
+test("listJpegCandidates: skips HEIC original; falls to thumb only when nothing larger", function () {
+  var ck = loadCloudkit();
+  var masterHeic = withRes(synthMaster("M1"), "resOriginalRes", {
+    checksum: "heic",
+    fileType: "public.heic",
+    itemType: "public.heic",
+  });
+  masterHeic = withRes(masterHeic, "resJPEGThumbRes", { checksum: "m-thumb" });
+  var assetEmpty = synthAsset("A1", "M1");
+  var onlyThumb = ck.listJpegCandidates(assetEmpty, masterHeic);
+  assert.strictEqual(onlyThumb.length, 1);
+  assert.strictEqual(onlyThumb[0].kind, "masterThumb");
+  assert.strictEqual(onlyThumb[0].checksum, "m-thumb");
+
+  // HEIC original must never appear even when thumb is also present with med
+  var masterMed = withRes(synthMaster("M2"), "resJPEGMedRes", { checksum: "med" });
+  masterMed = withRes(masterMed, "resOriginalRes", {
+    checksum: "heic2",
+    fileType: "public.heic",
+    itemType: "public.heic",
+  });
+  var noHeic = ck.listJpegCandidates(synthAsset("A2", "M2"), masterMed);
+  assert.strictEqual(noHeic.length, 1);
+  assert.strictEqual(noHeic[0].kind, "masterMed");
+  assert.ok(noHeic[0].kind !== "masterOriginal");
+});
+
+test("listJpegCandidates: no-med photo uses original JPEG then not counted without any jpeg", function () {
+  var ck = loadCloudkit();
+  var master = withRes(synthMaster("M1"), "resOriginalRes", {
+    checksum: "small-jpeg",
+    fileType: "public.jpeg",
+    itemType: "public.jpeg",
+  });
+  var asset = withRes(synthAsset("A1", "M1"), "resJPEGFullRes", { checksum: "edited-full" });
+  var cands = ck.listJpegCandidates(asset, master);
+  assert.strictEqual(cands[0].kind, "assetFull");
+  assert.strictEqual(cands[1].kind, "masterOriginal");
+
+  var bare = synthMaster("Mx");
+  bare.fields.itemType = { value: "public.heic" };
+  assert.strictEqual(ck.hasUsableJpeg(synthAsset("Ax", "Mx"), bare), false);
+});
+
+test("tryJpegCandidates: failure falls through to next size", function () {
+  var ck = loadCloudkit();
+  var master = withRes(synthMaster("M1"), "resJPEGMedRes", {
+    url: "https://example.test/med",
+    checksum: "med",
+  });
+  master = withRes(master, "resOriginalRes", {
+    url: "https://example.test/orig",
+    checksum: "orig",
+    fileType: "public.jpeg",
+    itemType: "public.jpeg",
+  });
+  var asset = synthAsset("A1", "M1");
+  var cands = ck.listJpegCandidates(asset, master);
+  assert.strictEqual(cands.length, 2);
+
+  var tried = [];
+  return ck
+    .tryJpegCandidates(cands, function (cand) {
+      tried.push(cand.kind);
+      if (cand.kind === "masterMed") return Promise.reject(new Error("network"));
+      return Promise.resolve({ ok: true, from: cand.kind });
+    })
+    .then(function (got) {
+      assert.ok(got);
+      assert.strictEqual(got.candidate.kind, "masterOriginal");
+      assert.strictEqual(got.result.from, "masterOriginal");
+      assert.deepStrictEqual(tried, ["masterMed", "masterOriginal"]);
+    });
+});
+
+test("preferredFingerprint preserves historical med format; expected skips unusable", function () {
+  var ck = loadCloudkit();
+  var asset = withRes(synthAsset("A1", "M1"), "resJPEGMedRes", { checksum: "MEDSUM" });
+  asset.modified = { timestamp: 1700000000000 };
+  var master = synthMaster("M1");
+  // Historical format: mod|medChecksum
+  assert.strictEqual(ck.preferredFingerprint(asset, master), "1700000000000|MEDSUM");
+
+  var noMedAsset = withRes(synthAsset("A2", "M2"), "resJPEGFullRes", { checksum: "FULL" });
+  noMedAsset.modified = { timestamp: 42 };
+  var noMedMaster = withRes(synthMaster("M2"), "resOriginalRes", {
+    checksum: "ORIG",
+    fileType: "public.jpeg",
+    itemType: "public.jpeg",
+  });
+  assert.strictEqual(ck.preferredFingerprint(noMedAsset, noMedMaster), "42|FULL");
+
+  var videoMaster = synthMaster("Mv");
+  videoMaster.fields.itemType = { value: "com.apple.quicktime-movie" };
+  var heicOnly = synthMaster("Mh");
+  heicOnly.fields.itemType = { value: "public.heic" };
+  heicOnly.fields.resOriginalRes = {
+    value: { downloadURL: "https://example.test/h", fileChecksum: "h" },
+  };
+  heicOnly.fields.resOriginalFileType = { value: "public.heic" };
+
+  var pairs = [
+    { asset: asset, master: master },
+    { asset: noMedAsset, master: noMedMaster },
+    { asset: synthAsset("Av", "Mv"), master: videoMaster },
+    { asset: synthAsset("Ah", "Mh"), master: heicOnly },
+  ];
+  // Video + HEIC-only excluded; two showable photos remain.
+  assert.strictEqual(ck.countExpectedPhotos(pairs), 2);
+  assert.strictEqual(ck.hasUsableJpeg(synthAsset("Ah", "Mh"), heicOnly), false);
 });
 
 // ---- sync / cache policy ----
@@ -748,18 +926,50 @@ test("playback panel name fallback Nepomenovaný", function () {
   assert.strictEqual(pp.FALLBACK_NAME, "Nepomenovaný");
 });
 
-test("playback panel shareTitleFromResolved reads string or value object", function () {
+test("playback panel shareTitleFromResolved reads cloudkit.title fields (live shape)", function () {
   var pp = PS.playbackPanel;
   assert.strictEqual(pp.shareTitleFromResolved(null), "");
   assert.strictEqual(pp.shareTitleFromResolved({}), "");
+  // Live CloudKit resolve: title lives under share.fields["cloudkit.title"].value
+  assert.strictEqual(
+    pp.shareTitleFromResolved({
+      share: {
+        fields: { "cloudkit.title": { value: "Nixplay People", type: "STRING" } },
+      },
+    }),
+    "Nixplay People"
+  );
+  assert.strictEqual(
+    pp.shareTitleFromResolved({
+      share: {
+        fields: { "cloudkit.title": { value: "Nixplay Escapes" } },
+      },
+    }),
+    "Nixplay Escapes"
+  );
+  // fields win over a stale/empty top-level title
+  assert.strictEqual(
+    pp.shareTitleFromResolved({
+      share: {
+        title: "",
+        fields: { "cloudkit.title": { value: "From Fields" } },
+      },
+    }),
+    "From Fields"
+  );
+});
+
+test("playback panel shareTitleFromResolved still accepts older title shapes", function () {
+  var pp = PS.playbackPanel;
   assert.strictEqual(pp.shareTitleFromResolved({ share: { title: "Dovolenka" } }), "Dovolenka");
   assert.strictEqual(
     pp.shareTitleFromResolved({ share: { title: { value: "Rodinné" } } }),
     "Rodinné"
   );
+  assert.strictEqual(pp.shareTitleFromResolved({ share: {} }), "");
 });
 
-test("playback panel triggers: resume after hide; labels-on only", function () {
+test("playback panel triggers: resume after hide; labels-on only; 5s dwell", function () {
   var pp = PS.playbackPanel;
   assert.strictEqual(pp.shouldShowOnResume(false), false);
   assert.strictEqual(pp.shouldShowOnResume(true), true);
@@ -767,7 +977,7 @@ test("playback panel triggers: resume after hide; labels-on only", function () {
   assert.strictEqual(pp.shouldShowOnOverlayToggle(true, false), false);
   assert.strictEqual(pp.shouldShowOnOverlayToggle(true, true), false);
   assert.strictEqual(pp.shouldShowOnOverlayToggle(false, false), false);
-  assert.strictEqual(pp.DWELL_MS, 3500);
+  assert.strictEqual(pp.DWELL_MS, 5000);
 });
 
 test("playback panel Postupne positions: finished full, current index, later zero", function () {
@@ -900,5 +1110,47 @@ test("playback panel renderCardHtml has mode icon, procesujem, no cycle block", 
   assert.ok(shuffleHtml.indexOf('id="on"') >= 0);
 });
 
-console.log("\n" + passed + " passed, " + failed + " failed");
-process.exit(failed ? 1 : 0);
+test("playback panel processing ends when expected equals showable ready count", function () {
+  var pp = PS.playbackPanel;
+  // Album listed 5 CloudKit assets but only 3 are showable JPEGs → expected=3.
+  var metas = [
+    { id: "a1", album: "A" },
+    { id: "a2", album: "A" },
+    { id: "a3", album: "A" },
+  ];
+  var model = pp.buildModel({
+    albums: ["A"],
+    titles: { A: "Nixplay People" },
+    metas: metas,
+    expectedCounts: { A: 3 },
+    modeShuffle: false,
+    currentId: "a1",
+    idOrder: ["a1", "a2", "a3"],
+    remainingIds: ["a2", "a3"],
+    allCycleIds: ["a1", "a2", "a3"],
+  });
+  assert.strictEqual(model.albums[0].name, "Nixplay People");
+  assert.strictEqual(model.albums[0].count, 3);
+  assert.strictEqual(model.albums[0].processing, false);
+  assert.strictEqual(model.total, 3);
+});
+
+test("user-visible Slovak uses fotografia forms, not fotka; loading ellipsis is ASCII", function () {
+  var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  var js = fs.readFileSync(path.join(ROOT, "slideshow.js"), "utf8");
+  assert.ok(html.indexOf("Načítavam fotografie...") >= 0);
+  assert.ok(html.indexOf("Prezentácia fotografií") >= 0);
+  assert.ok(html.indexOf("fotky") < 0);
+  assert.ok(html.indexOf("fotiek") < 0);
+  assert.ok(js.indexOf("Načítavam fotografie...") >= 0);
+  assert.ok(js.indexOf("Načítavam fotky") < 0);
+  // Avoid false positives on identifiers; check common user-facing fotka forms.
+  assert.ok(!/\bfotky\b/.test(js));
+  assert.ok(!/\bfotiek\b/.test(js));
+  assert.ok(!/\bfotku\b/.test(js));
+});
+
+Promise.all(pending).then(function () {
+  console.log("\n" + passed + " passed, " + failed + " failed");
+  process.exit(failed ? 1 : 0);
+});

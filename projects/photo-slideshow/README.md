@@ -54,7 +54,9 @@ boot → config → IndexedDB → play from cache immediately
 - Download URLs expire after ~16 min and the token after 20 min, so download each listed page right away;
   on 400/403, re-resolve and re-list.
 - ID = `CPLAsset.recordName`. Re-download when `recordModificationDate` or the derivative fingerprint changes.
-  Prefer the asset's (edited) `resJPEGMedRes` over the master's. Skip videos; Live Photos show as stills.
+  JPEG pick order (public.jpeg only; never HEIC): asset `resJPEGMedRes` → asset `resJPEGFullRes` →
+  master `resJPEGMedRes` → master `resOriginalRes` (JPEG only) → thumb last. Skip videos; Live Photos show as stills.
+  Expected / “procesujem” counts only photos with a usable JPEG.
 - Sync on boot, then a cheap check every 6 h (count + `changes/zone` with the stored syncToken); full re-list every 30 days.
 - IndexedDB stores (Blob in IDB verified in Chromium 81 **[M]**):
   - `photos` {id → JPEG Blob}
@@ -148,7 +150,7 @@ boot → config → IndexedDB → play from cache immediately
   (ODbL §4.3 / Geocoding Guideline; Nominatim usage policy).
 
 ## 11. Playback
-- Auto-start on load from cache. With an empty cache, show `Načítavam fotky…` until the first photo is ready.
+- Auto-start on load from cache. With an empty cache, show `Načítavam fotografie...` until the first photo is ready.
 - Modes (persisted, toggled with Tab):
   - **shuffle**: a shuffle bag over all albums, so every photo is shown once per cycle; new photos go into the remaining bag;
   - **sequential**: album after album in config order, ordered by capture date within each album.

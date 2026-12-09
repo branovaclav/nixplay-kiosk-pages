@@ -368,16 +368,130 @@
     return rec && rec.fields && rec.fields[name] && rec.fields[name].value;
   }
 
-  function pickJpegMedUrl(asset, master) {
-    // Prefer asset (edited) derivative
-    var sources = [asset, master];
-    var s, i;
-    for (i = 0; i < sources.length; i++) {
-      s = sources[i];
-      var res = fieldVal(s, "resJPEGMedRes");
-      if (res && res.downloadURL) return res.downloadURL;
+  /** True when CloudKit reports public.jpeg (or JPEG* field with type omitted). */
+  function resourceIsPublicJpeg(rec, resField) {
+    var typeField =
+      resField && resField.length > 3 && resField.slice(-3) === "Res"
+        ? resField.slice(0, -3) + "FileType"
+        : null;
+    var ft = typeField ? fieldVal(rec, typeField) : null;
+    if (ft != null && String(ft) !== "") {
+      return String(ft) === "public.jpeg";
     }
-    return null;
+    if (resField && resField.indexOf("resJPEG") === 0) return true;
+    if (resField === "resOriginalRes") {
+      return String(fieldVal(rec, "itemType") || "") === "public.jpeg";
+    }
+    return false;
+  }
+
+  /**
+   * One downloadable public.jpeg resource, or null.
+   * @returns {{url, checksum, kind, isMedJpeg, resField}|null}
+   */
+  function jpegCandidate(rec, resField, kind, isMedJpeg) {
+    if (!rec) return null;
+    var res = fieldVal(rec, resField);
+    if (!res || !res.downloadURL) return null;
+    if (!resourceIsPublicJpeg(rec, resField)) return null;
+    return {
+      url: res.downloadURL,
+      checksum: res.fileChecksum || "",
+      kind: kind,
+      isMedJpeg: !!isMedJpeg,
+      resField: resField,
+    };
+  }
+
+  /**
+   * Braňo-approved JPEG pick order (Chromium 81 cannot decode HEIC):
+   * 1. asset resJPEGMedRes  2. asset resJPEGFullRes
+   * 3. master resJPEGMedRes  4. master resOriginalRes (JPEG only)
+   * 5. thumb (asset then master) only if nothing larger exists.
+   */
+  function listJpegCandidates(asset, master) {
+    var out = [];
+    var c;
+    c = jpegCandidate(asset, "resJPEGMedRes", "assetMed", true);
+    if (c) out.push(c);
+    c = jpegCandidate(asset, "resJPEGFullRes", "assetFull", false);
+    if (c) out.push(c);
+    c = jpegCandidate(master, "resJPEGMedRes", "masterMed", true);
+    if (c) out.push(c);
+    c = jpegCandidate(master, "resOriginalRes", "masterOriginal", false);
+    if (c) out.push(c);
+    if (!out.length) {
+      c = jpegCandidate(asset, "resJPEGThumbRes", "assetThumb", false);
+      if (c) out.push(c);
+      c = jpegCandidate(master, "resJPEGThumbRes", "masterThumb", false);
+      if (c) out.push(c);
+    }
+    return out;
+  }
+
+  function hasUsableJpeg(asset, master) {
+    return listJpegCandidates(asset, master).length > 0;
+  }
+
+  /** Non-video pairs that have at least one showable JPEG. */
+  function countExpectedPhotos(pairs) {
+    var n = 0;
+    var i;
+    if (!pairs) return 0;
+    for (i = 0; i < pairs.length; i++) {
+      var pair = pairs[i];
+      if (!pair || !pair.asset) continue;
+      if (pair.master && isVideo(pair.master)) continue;
+      if (!hasUsableJpeg(pair.asset, pair.master)) continue;
+      n++;
+    }
+    return n;
+  }
+
+  /**
+   * Cache fingerprint: modification timestamp + chosen resource checksum.
+   * When the preferred resource is a medium JPEG, this matches the historical
+   * "mod|medChecksum" format so already-cached med photos stay valid.
+   */
+  function fingerprintFor(asset, checksum) {
+    var mod = asset && asset.modified && asset.modified.timestamp;
+    return String(mod || "") + "|" + String(checksum || "");
+  }
+
+  function preferredFingerprint(asset, master) {
+    var cands = listJpegCandidates(asset, master);
+    if (!cands.length) return fingerprintFor(asset, "");
+    return fingerprintFor(asset, cands[0].checksum);
+  }
+
+  /** First candidate URL (tests / legacy). Prefer listJpegCandidates. */
+  function pickJpegMedUrl(asset, master) {
+    var cands = listJpegCandidates(asset, master);
+    return cands.length ? cands[0].url : null;
+  }
+
+  /**
+   * Try candidates in order until tryOne(cand) resolves to a truthy value.
+   * Rejects / falsy → next. Resolves to { candidate, result } or null.
+   */
+  function tryJpegCandidates(candidates, tryOne) {
+    function next(i) {
+      if (!candidates || i >= candidates.length) return Promise.resolve(null);
+      return Promise.resolve()
+        .then(function () {
+          return tryOne(candidates[i]);
+        })
+        .then(
+          function (result) {
+            if (result) return { candidate: candidates[i], result: result };
+            return next(i + 1);
+          },
+          function () {
+            return next(i + 1);
+          }
+        );
+    }
+    return next(0);
   }
 
   function isVideo(master) {
@@ -430,6 +544,13 @@
     assetIdsForPost: assetIdsForPost,
     listPostAssets: listPostAssets,
     pickJpegMedUrl: pickJpegMedUrl,
+    listJpegCandidates: listJpegCandidates,
+    hasUsableJpeg: hasUsableJpeg,
+    countExpectedPhotos: countExpectedPhotos,
+    resourceIsPublicJpeg: resourceIsPublicJpeg,
+    fingerprintFor: fingerprintFor,
+    preferredFingerprint: preferredFingerprint,
+    tryJpegCandidates: tryJpegCandidates,
     isVideo: isVideo,
     fieldVal: fieldVal,
     downloadBlob: downloadBlob,
