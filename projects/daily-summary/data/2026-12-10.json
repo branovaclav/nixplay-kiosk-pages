@@ -1,0 +1,96 @@
+{
+ "date": "2026-12-10",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Dážď",
+  "icon": "rain",
+  "temp_high_c": 5,
+  "temp_low_c": 2
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "andrej-priprava-skola",
+   "members": [
+    "andrej"
+   ],
+   "title": "Príprava v škole",
+   "start": "13:30",
+   "end": "15:45",
+   "all_day": false,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  },
+  {
+   "id": "tomas-strihanie",
+   "members": [
+    "tomas"
+   ],
+   "title": "Strihanie",
+   "start": "15:30",
+   "end": "16:30",
+   "all_day": false,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "zobrat",
+   "title": "Zobrať / vybaviť",
+   "items": [
+    {
+     "text": "Tomáš 2. A: poslať 235 Kč na spoločné darčeky",
+     "detail": "100 Kč vouchery pre učiteľky, 135 Kč školský Ježiško (hry). Platobné údaje a QR kód vo WhatsApp skupine 2.A rodičov.",
+     "members": [
+      "branislav",
+      "zuzka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nezabudnut",
+   "title": "Nezabudnúť",
+   "items": [
+    {
+     "text": "Do 14. 12.: Vianočná zbierka pre seniorov: zabalený darček pod stromček v hale (dobrovoľné)",
+     "detail": "Tipy: ponožky, sviečka, šál, sprchový gél, deka, čaj, kniha; najlepšie unisex. Deti môžu vyrobiť aj prianie."
+    },
+    {
+     "text": "15. 12.: Družina: divadlo Vianočný drak, 14–15 sa nedá vyzdvihnúť",
+     "detail": "Predstavenie v družine 14:00–15:00; v tom čase nie je možné dieťa vyzdvihnúť, inak treba dohodu s vychovávateľkou.",
+     "member": "tomas"
+    }
+   ]
+  },
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-11",
+    "to": "2026-12-11"
+   },
+   "items": [
+    {
+     "member": "andrej",
+     "text": "Baseball Českolipská 17:00–19:00.",
+     "detail": "Piatok 11. 12.: baseball v Gymnáziu Českolipská 17:00–19:00."
+    }
+   ]
+  }
+ ]
+}
