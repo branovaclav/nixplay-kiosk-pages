@@ -1,0 +1,86 @@
+{
+ "date": "2026-12-11",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Dážď",
+  "icon": "rain",
+  "temp_high_c": 5,
+  "temp_low_c": 0
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "andrej-baseball-ceskolipska",
+   "members": [
+    "andrej"
+   ],
+   "title": "Baseball Českolipská",
+   "start": "17:00",
+   "end": "19:00",
+   "all_day": false,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "Gymnázium Českolipská"
+   ],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "zobrat",
+   "title": "Zobrať / vybaviť",
+   "items": [
+    {
+     "text": "Tomáš 2. A: poslať 235 Kč na spoločné darčeky",
+     "detail": "100 Kč vouchery pre učiteľky, 135 Kč školský Ježiško (hry). Platobné údaje a QR kód vo WhatsApp skupine 2.A rodičov.",
+     "members": [
+      "branislav",
+      "zuzka"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nezabudnut",
+   "title": "Nezabudnúť",
+   "items": [
+    {
+     "text": "Do 14. 12.: Vianočná zbierka pre seniorov: zabalený darček pod stromček v hale (dobrovoľné)",
+     "detail": "Tipy: ponožky, sviečka, šál, sprchový gél, deka, čaj, kniha; najlepšie unisex. Deti môžu vyrobiť aj prianie."
+    },
+    {
+     "text": "15. 12.: Družina: divadlo Vianočný drak, 14–15 sa nedá vyzdvihnúť",
+     "detail": "Predstavenie v družine 14:00–15:00; v tom čase nie je možné dieťa vyzdvihnúť, inak treba dohodu s vychovávateľkou.",
+     "member": "tomas"
+    }
+   ]
+  },
+  {
+   "id": "vyhlad",
+   "title": "Víkend",
+   "outlook": {
+    "from": "2026-12-12",
+    "to": "2026-12-13"
+   },
+   "items": [
+    {
+     "text": "So: Vianočné grilovanie (celý deň).",
+     "detail": "Sobota 12. 12.: Vianočné grilovanie."
+    },
+    {
+     "text": "Ne: Franti oslava narodenín 16:00–20:00.",
+     "detail": "Nedeľa 13. 12.: oslava narodenín Frantiho 16:00–20:00."
+    }
+   ]
+  }
+ ]
+}
