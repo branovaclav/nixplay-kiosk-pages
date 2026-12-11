@@ -1,0 +1,36 @@
+{
+ "date": "2026-12-12",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {"sample": false, "summary": "Sneženie", "icon": "snow", "temp_high_c": 3, "temp_low_c": 0},
+ "timeline": {"start": "07:00", "end": "22:00"},
+ "events": [
+  {
+   "id": "rodina-vianocne-grilovanie",
+   "members": ["branislav","zuzka","andrej","tomas"],
+   "title": "Vianočné grilovanie",
+   "start": null,
+   "end": null,
+   "all_day": true,
+   "time_note": "celý deň",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Pondelok",
+   "outlook": {"from": "2026-12-13", "to": "2026-12-14"},
+   "items": [
+    {"text": "Ne: Franti oslava narodenín 16:00–20:00.", "detail": "Nedeľa 13. 12.: oslava narodenín Frantiho 16:00–20:00."},
+    {"text": "Po: Andrej strihanie 15:30–16:30, Tomáš Veselá veda 15:30–16:30.", "detail": "Pondelok 14. 12.: Andrej strihanie 15:30–16:30; Tomáš Veselá veda 15:30–16:30."}
+   ]
+  }
+ ]
+}
