@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-13",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Dážď",
+  "icon": "rain",
+  "temp_high_c": 5,
+  "temp_low_c": 1
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "rodina-franti-oslava",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Franti oslava narodenín",
+   "start": "16:00",
+   "end": "20:00",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-14",
+    "to": "2026-12-14"
+   },
+   "items": [
+    {
+     "text": "Andrej strihanie 15:30–16:30, Tomáš Veselá veda 15:30–16:30.",
+     "detail": "Pondelok 14. 12.: Andrej strihanie 15:30–16:30; Tomáš Veselá veda 15:30–16:30."
+    }
+   ]
+  }
+ ]
+}
