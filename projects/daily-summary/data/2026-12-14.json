@@ -1,0 +1,64 @@
+{
+ "date": "2026-12-14",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Dážď",
+  "icon": "rain",
+  "temp_high_c": 5,
+  "temp_low_c": 1
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "andrej-strihanie",
+   "members": [
+    "andrej"
+   ],
+   "title": "Andrej strihanie",
+   "start": "15:30",
+   "end": "16:30",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  },
+  {
+   "id": "tomas-vesela-veda",
+   "members": [
+    "tomas"
+   ],
+   "title": "Tomáš Veselá veda",
+   "start": "15:30",
+   "end": "16:30",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-15",
+    "to": "2026-12-15"
+   },
+   "items": [
+    {
+     "text": "Tomáš psychológ 14:00, Andrej príprava MAT 15:15 a baseball 16:45, besiedka v škôlke 16:00.",
+     "detail": "Utorok 15. 12.: upratovanie 12:30–13:30; Tomáš psychológ 14:00–15:00 (súbežne v družine divadlo Vianočný drak); Andrej príprava MAT 15:15–16:45, baseball SaBaT 16:45–18:00; vianočná besiedka škôlka 16:00–17:00; vybrať kôš 20:00."
+    }
+   ]
+  }
+ ]
+}
