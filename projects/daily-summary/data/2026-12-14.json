@@ -2,7 +2,7 @@
  "date": "2026-12-14",
  "locale": "sk-SK",
  "timezone": "Europe/Prague",
- "now": "19:00",
+ "now": "06:40",
  "refresh_at": "06:30",
  "weather": {
   "sample": false,
@@ -55,8 +55,8 @@
    },
    "items": [
     {
-     "text": "Tomáš psychológ 14:00, Andrej príprava MAT 15:15 a baseball 16:45, besiedka v škôlke 16:00.",
-     "detail": "Utorok 15. 12.: upratovanie 12:30–13:30; Tomáš psychológ 14:00–15:00 (súbežne v družine divadlo Vianočný drak); Andrej príprava MAT 15:15–16:45, baseball SaBaT 16:45–18:00; vianočná besiedka škôlka 16:00–17:00; vybrať kôš 20:00."
+     "text": "Tomáš divadlo v družine 14:00, Andrej príprava MAT 15:15 a baseball 16:45, besiedka v škôlke 16:00.",
+     "detail": "Utorok 15. 12.: upratovanie 12:30–13:30; Tomáš v družine divadlo Vianočný drak 14:00–15:00; Andrej príprava MAT 15:15–16:45, baseball SaBaT 16:45–18:00; vianočná besiedka škôlka 16:00–17:00; vybrať kôš 20:00."
     }
    ]
   }
