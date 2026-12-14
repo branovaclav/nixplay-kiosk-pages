@@ -1,0 +1,133 @@
+{
+ "date": "2026-12-15",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Dážď",
+  "icon": "rain",
+  "temp_high_c": 7,
+  "temp_low_c": 3
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "upratovanie",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Upratovanie",
+   "start": "12:30",
+   "end": "13:30",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  },
+  {
+   "id": "tomas-druzina-divadlo",
+   "members": [
+    "tomas"
+   ],
+   "title": "Družina: divadlo Vianočný drak",
+   "start": "14:00",
+   "end": "15:00",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "14–15 sa nedá vyzdvihnúť"
+   ],
+   "reminders": []
+  },
+  {
+   "id": "andrej-priprava-mat",
+   "members": [
+    "andrej"
+   ],
+   "title": "Andrej príprava MAT",
+   "start": "15:15",
+   "end": "16:45",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "Gymnázium Českolipská"
+   ],
+   "reminders": []
+  },
+  {
+   "id": "besiedka-skolka",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Vianočná besiedka škôlka",
+   "start": "16:00",
+   "end": "17:00",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  },
+  {
+   "id": "andrej-baseball-sabat",
+   "members": [
+    "andrej"
+   ],
+   "title": "Andrej baseball SaBaT",
+   "start": "16:45",
+   "end": "18:00",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  },
+  {
+   "id": "vybrat-kos",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Vybrať kôš",
+   "start": "20:00",
+   "end": "21:00",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-16",
+    "to": "2026-12-16"
+   },
+   "items": [
+    {
+     "text": "Tomáš angličtina 13:10 a tenis 15:00, Andrej príprava ČJ 15:15 a baseball LOB 17:00.",
+     "detail": "Streda 16. 12.: Tomáš angličtina 13:10–13:55, tenis 15:00–16:00; Andrej príprava ČJ 15:15–16:45 (Gymnázium Českolipská), baseball LOB Bohnice 17:00–19:00."
+    }
+   ]
+  }
+ ]
+}
