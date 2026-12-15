@@ -1,0 +1,96 @@
+{
+ "date": "2026-12-16",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Polojasno",
+  "icon": "partly-cloudy",
+  "temp_high_c": 7,
+  "temp_low_c": 2
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "tomas-anglictina",
+   "members": [
+    "tomas"
+   ],
+   "title": "Tomáš angličtina",
+   "start": "13:10",
+   "end": "13:55",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  },
+  {
+   "id": "tomas-tenis",
+   "members": [
+    "tomas"
+   ],
+   "title": "Tomáš tenis",
+   "start": "15:00",
+   "end": "16:00",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  },
+  {
+   "id": "andrej-priprava-cj",
+   "members": [
+    "andrej"
+   ],
+   "title": "Andrej príprava ČJ",
+   "start": "15:15",
+   "end": "16:45",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "Gymnázium Českolipská"
+   ],
+   "reminders": []
+  },
+  {
+   "id": "andrej-baseball-lob",
+   "members": [
+    "andrej"
+   ],
+   "title": "Andrej baseball LOB",
+   "start": "17:00",
+   "end": "19:00",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "LOB Bohnice"
+   ],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-17",
+    "to": "2026-12-17"
+   },
+   "items": [
+    {
+     "text": "Vianočná besiedka školy 16:30, logopédia Lukas 10:30, Andrej príprava iba ČJ 13:30–14:30, meniny mamy.",
+     "detail": "Štvrtok 17. 12.: meniny (Matka); logopédia Lukas 10:30–11:00; Andrej príprava v škole – podľa školy iba ČJ 13:30–14:30; vianočné stretnutie s rodičmi s vystúpením 16:30–17:30 (obecná záhrada pri MŠ); Hospoda datasapiens od 18:00."
+    }
+   ]
+  }
+ ]
+}
