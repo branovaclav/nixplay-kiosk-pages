@@ -1,0 +1,136 @@
+{
+ "date": "2026-12-17",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Polojasno",
+  "icon": "partly-cloudy",
+  "temp_high_c": 6,
+  "temp_low_c": 0
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": [],
+   "id": "meniny-matka",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Matka – meniny",
+   "start": null,
+   "end": null,
+   "all_day": true,
+   "time_note": "celý deň"
+  },
+  {
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": [],
+   "id": "logopedia-lukas",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Logopédia Lukas",
+   "start": "10:30",
+   "end": "11:00"
+  },
+  {
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "Podľa školy dnes iba ČJ 13:30–14:30"
+   ],
+   "reminders": [],
+   "id": "andrej-priprava",
+   "members": [
+    "andrej"
+   ],
+   "title": "Andrej príprava v škole",
+   "start": "13:30",
+   "end": "15:45"
+  },
+  {
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "Obecná záhrada pri MŠ, program žiakov, potom občerstvenie; koniec cca 18:30"
+   ],
+   "reminders": [
+    "Vziať si hrnček / nádobu na nápoj"
+   ],
+   "id": "vianocna-besiedka",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Vianočná besiedka školy",
+   "start": "16:30",
+   "end": "17:30"
+  },
+  {
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": [],
+   "id": "hospoda-datasapiens",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Hospoda datasapiens",
+   "start": "18:00",
+   "end": "23:55"
+  }
+ ],
+ "sections": [
+  {
+   "id": "zobrat",
+   "title": "Zobrať / vybaviť",
+   "items": [
+    {
+     "text": "Piatok: vyučovanie končí 11:45, potom obed a družina.",
+     "detail": "Podľa školy v piatok 18. 12. končí výuka vo všetkých triedach o 11:45."
+    }
+   ]
+  },
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-18",
+    "to": "2026-12-18"
+   },
+   "items": [
+    {
+     "text": "Škola do 11:45, Andrej baseball 17:00, Zuzka vianočný večierok z práce od 18:00.",
+     "detail": "Piatok 18. 12.: výuka končí 11:45 (potom obed/družina); Andrej baseball Českolipská 17:00–19:00; Zuzka vianočný večierok z práce od 18:00."
+    }
+   ]
+  }
+ ]
+}
