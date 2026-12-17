@@ -1,0 +1,78 @@
+{
+ "date": "2026-12-18",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Dážď",
+  "icon": "rain",
+  "temp_high_c": 2,
+  "temp_low_c": -1
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "Gymnázium Českolipská"
+   ],
+   "reminders": [],
+   "id": "andrej-baseball",
+   "members": [
+    "andrej"
+   ],
+   "title": "Baseball Českolipská",
+   "start": "17:00",
+   "end": "19:00"
+  },
+  {
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "do polnoci"
+   ],
+   "reminders": [],
+   "id": "zuzka-vianocny-vecierok",
+   "members": [
+    "zuzka"
+   ],
+   "title": "Vianočný večierok z práce",
+   "start": "18:00",
+   "end": "23:55"
+  }
+ ],
+ "sections": [
+  {
+   "id": "zobrat",
+   "title": "Zobrať / vybaviť",
+   "items": [
+    {
+     "text": "Škola končí 11:45, potom obed a družina.",
+     "detail": "Podľa školy v piatok 18. 12. končí výuka vo všetkých triedach o 11:45."
+    }
+   ]
+  },
+  {
+   "id": "vyhlad",
+   "title": "Víkend",
+   "outlook": {
+    "from": "2026-12-19",
+    "to": "2026-12-20"
+   },
+   "items": [
+    {
+     "text": "Sobota: Andrej skúšky nanečisto 14:00–18:30 (Gymnázium Na Zatlance). Nedeľa: v kalendári nič.",
+     "detail": "So 19. 12.: Andrej skúšky nanečisto na Gymnáziu Na Zatlance 14:00–18:30. Ne 20. 12.: v kalendári nič ďalšie."
+    }
+   ]
+  }
+ ]
+}
