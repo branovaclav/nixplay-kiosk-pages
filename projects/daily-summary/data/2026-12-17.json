@@ -2,7 +2,7 @@
  "date": "2026-12-17",
  "locale": "sk-SK",
  "timezone": "Europe/Prague",
- "now": "19:00",
+ "now": "06:45",
  "refresh_at": "06:30",
  "weather": {
   "sample": false,
@@ -93,7 +93,9 @@
    "status": "confirmed",
    "flags": [],
    "conflict_with": [],
-   "notes": [],
+   "notes": [
+    "Stôl v reštaurácii rezervovaný na 19:30"
+   ],
    "reminders": [],
    "id": "hospoda-datasapiens",
    "members": [
@@ -112,6 +114,14 @@
    "id": "zobrat",
    "title": "Zobrať / vybaviť",
    "items": [
+    {
+     "text": "Družina dnes len do 16:00 – deti vyzdvihnúť do 16:00.",
+     "detail": "Kvôli vianočnému setkaniu škola výnimočne končí prevádzku družiny o 16:00.",
+     "members": [
+      "branislav",
+      "zuzka"
+     ]
+    },
     {
      "text": "Piatok: vyučovanie končí 11:45, potom obed a družina.",
      "detail": "Podľa školy v piatok 18. 12. končí výuka vo všetkých triedach o 11:45."
