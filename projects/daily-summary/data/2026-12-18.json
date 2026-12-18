@@ -2,12 +2,12 @@
  "date": "2026-12-18",
  "locale": "sk-SK",
  "timezone": "Europe/Prague",
- "now": "19:00",
+ "now": "06:40",
  "refresh_at": "06:30",
  "weather": {
   "sample": false,
-  "summary": "Dážď",
-  "icon": "rain",
+  "summary": "Sneženie",
+  "icon": "snow",
   "temp_high_c": 2,
   "temp_low_c": -1
  },
@@ -57,6 +57,11 @@
     {
      "text": "Škola končí 11:45, potom obed a družina.",
      "detail": "Podľa školy v piatok 18. 12. končí výuka vo všetkých triedach o 11:45."
+    },
+    {
+     "text": "Tomáš 2. A: do školy len svačina (prípadne trochu cukroviniek), penál netreba.",
+     "detail": "Podľa pani učiteľky dnes v 2. A vianočná besiedka v triede: posledné okienka adventného kalendára, triedny Ježiško a rozprávky.",
+     "member": "tomas"
     }
    ]
   },
