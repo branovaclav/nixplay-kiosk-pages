@@ -1,0 +1,52 @@
+{
+ "date": "2026-12-19",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Hmla",
+  "icon": "fog",
+  "temp_high_c": 1,
+  "temp_low_c": -1
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "andrej-skusky-nanecisto",
+   "members": [
+    "andrej"
+   ],
+   "title": "Skúšky nanečisto",
+   "start": "14:00",
+   "end": "18:30",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "Gymnázium Na Zatlance"
+   ],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Pondelok",
+   "outlook": {
+    "from": "2026-12-20",
+    "to": "2026-12-21"
+   },
+   "items": [
+    {
+     "text": "Nedeľa: v kalendári nič. Pondelok: začínajú vianočné prázdniny (do 3. 1.).",
+     "detail": "Ne 20. 12.: v kalendári nič. Po 21. 12.: začínajú vianočné prázdniny, trvajú do nedele 3. 1. 2027."
+    }
+   ]
+  }
+ ]
+}
