@@ -1,0 +1,57 @@
+{
+ "date": "2026-12-21",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Polojasno",
+  "icon": "partly-cloudy",
+  "temp_high_c": 5,
+  "temp_low_c": 0
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "vianocne-prazdniny",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Vianočné prázdniny",
+   "start": null,
+   "end": null,
+   "time_note": "celý deň",
+   "all_day": true,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "do nedele 3. 1."
+   ],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-22",
+    "to": "2026-12-23"
+   },
+   "items": [
+    {
+     "text": "Utorok: Andrej baseball 16:45–18:00, Duna IMAX 19:00–22:00, Vybrať kôš 20:00.",
+     "detail": "Út 22. 12.: 16:45–18:00 Andrej baseball SaBaT; 19:00–22:00 Duna IMAX; 20:00–21:00 Vybrať kôš."
+    }
+   ]
+  }
+ ]
+}
