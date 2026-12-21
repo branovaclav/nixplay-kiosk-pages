@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-22",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Zamračené",
+  "icon": "cloudy",
+  "temp_high_c": 3,
+  "temp_low_c": 2
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "vianocne-prazdniny",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Vianočné prázdniny",
+   "start": null,
+   "end": null,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "do nedele 3. 1."
+   ],
+   "reminders": [],
+   "time_note": "celý deň",
+   "all_day": true
+  },
+  {
+   "id": "andrej-baseball",
+   "members": [
+    "andrej"
+   ],
+   "title": "Andrej baseball SaBaT",
+   "start": "16:45",
+   "end": "18:00",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  },
+  {
+   "id": "duna-imax",
+   "members": [
+    "branislav",
+    "zuzka"
+   ],
+   "title": "Duna IMAX",
+   "start": "19:00",
+   "end": "22:00",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  },
+  {
+   "id": "vybrat-kos",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Vybrať kôš",
+   "start": "20:00",
+   "end": "21:00",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": []
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-23",
+    "to": "2026-12-24"
+   },
+   "items": [
+    {
+     "text": "Streda: Andrej baseball LOB 14:00–16:00, Tomáš tenis 15:00–16:00, Pivo s Matúšom a Robom 19:00.",
+     "detail": "St 23. 12.: 14:00–16:00 Andrej baseball LOB; 15:00–16:00 Tomáš tenis; 19:00–23:00 Pivo s Matúšom a Robom."
+    }
+   ]
+  }
+ ]
+}
