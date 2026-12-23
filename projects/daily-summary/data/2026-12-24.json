@@ -1,0 +1,57 @@
+{
+ "date": "2026-12-24",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Dážď",
+  "icon": "rain",
+  "temp_high_c": 8,
+  "temp_low_c": 3
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "vianocne-prazdniny",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Vianočné prázdniny",
+   "start": null,
+   "end": null,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "do nedele 3. 1."
+   ],
+   "reminders": [],
+   "time_note": "celý deň",
+   "all_day": true
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-25",
+    "to": "2026-12-25"
+   },
+   "items": [
+    {
+     "text": "Piatok 25. 12.: 1. sviatok vianočný; v kalendári nič ďalšie.",
+     "detail": "Piatok 25. 12.: v kalendári nič."
+    }
+   ]
+  }
+ ]
+}
