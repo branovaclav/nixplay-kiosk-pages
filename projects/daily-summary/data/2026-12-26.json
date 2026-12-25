@@ -1,0 +1,76 @@
+{
+ "date": "2026-12-26",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Zamračené",
+  "icon": "cloudy",
+  "temp_high_c": 10,
+  "temp_low_c": 5
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "vianocne-prazdniny",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Vianočné prázdniny",
+   "start": null,
+   "end": null,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "do nedele 3. 1."
+   ],
+   "reminders": [],
+   "time_note": "celý deň",
+   "all_day": true
+  },
+  {
+   "id": "starky-meniny",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Starký – meniny",
+   "start": null,
+   "end": null,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": [],
+   "time_note": "celý deň",
+   "all_day": true
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Pondelok",
+   "outlook": {
+    "from": "2026-12-27",
+    "to": "2026-12-28"
+   },
+   "items": [
+    {
+     "text": "Ne: v kalendári nič. Po: Tomáš Veselá veda 15:30–16:30.",
+     "detail": "Nedeľa 27. 12.: v kalendári nič ďalšie. Pondelok 28. 12.: Tomáš Veselá veda 15:30–16:30. Vianočné prázdniny trvajú do nedele 3. 1."
+    }
+   ]
+  }
+ ]
+}
