@@ -1,0 +1,57 @@
+{
+ "date": "2026-12-27",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Zamračené",
+  "icon": "cloudy",
+  "temp_high_c": 8,
+  "temp_low_c": 2
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "vianocne-prazdniny",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Vianočné prázdniny",
+   "start": null,
+   "end": null,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "do nedele 3. 1."
+   ],
+   "reminders": [],
+   "time_note": "celý deň",
+   "all_day": true
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-28",
+    "to": "2026-12-28"
+   },
+   "items": [
+    {
+     "text": "Tomáš: Veselá veda 15:30–16:30.",
+     "detail": "Pondelok 28. 12.: Tomáš Veselá veda 15:30–16:30. Vianočné prázdniny trvajú do nedele 3. 1."
+    }
+   ]
+  }
+ ]
+}
