@@ -1,0 +1,72 @@
+{
+ "date": "2026-12-28",
+ "locale": "sk-SK",
+ "timezone": "Europe/Prague",
+ "now": "19:00",
+ "refresh_at": "06:30",
+ "weather": {
+  "sample": false,
+  "summary": "Dážď",
+  "icon": "rain",
+  "temp_high_c": 9,
+  "temp_low_c": 2
+ },
+ "timeline": {
+  "start": "07:00",
+  "end": "22:00"
+ },
+ "events": [
+  {
+   "id": "vianocne-prazdniny",
+   "members": [
+    "branislav",
+    "zuzka",
+    "andrej",
+    "tomas"
+   ],
+   "title": "Vianočné prázdniny",
+   "start": null,
+   "end": null,
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [
+    "do nedele 3. 1."
+   ],
+   "reminders": [],
+   "time_note": "celý deň",
+   "all_day": true
+  },
+  {
+   "id": "tomas-vesela-veda",
+   "members": [
+    "tomas"
+   ],
+   "title": "Veselá veda",
+   "start": "15:30",
+   "end": "16:30",
+   "status": "confirmed",
+   "flags": [],
+   "conflict_with": [],
+   "notes": [],
+   "reminders": [],
+   "all_day": false
+  }
+ ],
+ "sections": [
+  {
+   "id": "vyhlad",
+   "title": "Zajtra",
+   "outlook": {
+    "from": "2026-12-29",
+    "to": "2026-12-29"
+   },
+   "items": [
+    {
+     "text": "Upratovanie 12:30–13:30. Andrej: príprava MAT 15:15–16:45, baseball SaBaT 16:45–18:00.",
+     "detail": "Utorok 29. 12.: Upratovanie 12:30–13:30. Andrej príprava MAT 15:15–16:45 na Gymnáziu Českolipská, potom baseball SaBaT 16:45–18:00. Vybrať kôš 20:00–21:00."
+    }
+   ]
+  }
+ ]
+}
