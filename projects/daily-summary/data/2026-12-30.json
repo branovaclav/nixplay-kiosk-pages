@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-30",
+  "locale": "sk-SK",
+  "timezone": "Europe/Prague",
+  "now": "19:00",
+  "refresh_at": "06:30",
+  "weather": {
+    "sample": false,
+    "summary": "Zamračené",
+    "icon": "cloudy",
+    "temp_high_c": 9,
+    "temp_low_c": 5
+  },
+  "timeline": {
+    "start": "07:00",
+    "end": "22:00"
+  },
+  "events": [
+    {
+      "id": "vianocne-prazdniny",
+      "members": [
+        "branislav",
+        "zuzka",
+        "andrej",
+        "tomas"
+      ],
+      "title": "Vianočné prázdniny",
+      "start": null,
+      "end": null,
+      "status": "confirmed",
+      "flags": [],
+      "conflict_with": [],
+      "notes": [
+        "do nedele 3. 1."
+      ],
+      "reminders": [],
+      "time_note": "celý deň",
+      "all_day": true
+    },
+    {
+      "id": "tomas-anglictina",
+      "members": [
+        "tomas"
+      ],
+      "title": "Angličtina",
+      "start": "13:10",
+      "end": "13:55",
+      "status": "confirmed",
+      "flags": [],
+      "conflict_with": [],
+      "notes": [],
+      "reminders": [],
+      "all_day": false
+    },
+    {
+      "id": "tomas-tenis",
+      "members": [
+        "tomas"
+      ],
+      "title": "Tenis",
+      "start": "15:00",
+      "end": "16:00",
+      "status": "confirmed",
+      "flags": [],
+      "conflict_with": [],
+      "notes": [],
+      "reminders": [],
+      "all_day": false
+    },
+    {
+      "id": "andrej-priprava-cj",
+      "members": [
+        "andrej"
+      ],
+      "title": "Príprava ČJ",
+      "start": "15:15",
+      "end": "16:45",
+      "status": "confirmed",
+      "flags": [],
+      "conflict_with": [],
+      "notes": [
+        "Gymnázium Českolipská"
+      ],
+      "reminders": [],
+      "all_day": false
+    },
+    {
+      "id": "andrej-baseball-lob",
+      "members": [
+        "andrej"
+      ],
+      "title": "Baseball LOB",
+      "start": "17:00",
+      "end": "19:00",
+      "status": "confirmed",
+      "flags": [],
+      "conflict_with": [],
+      "notes": [
+        "LOB Bohnice"
+      ],
+      "reminders": [],
+      "all_day": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "vyhlad",
+      "title": "Zajtra",
+      "outlook": {
+        "from": "2026-12-31",
+        "to": "2026-12-31"
+      },
+      "items": [
+        {
+          "text": "Andrej: príprava v škole 13:30–15:45.",
+          "detail": "Štvrtok 31. 12.: Andrej príprava v škole 13:30–15:45. Vianočné prázdniny pokračujú."
+        }
+      ]
+    }
+  ]
+}
