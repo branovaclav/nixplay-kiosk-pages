@@ -1,0 +1,74 @@
+{
+  "date": "2027-01-01",
+  "locale": "sk-SK",
+  "timezone": "Europe/Prague",
+  "now": "19:00",
+  "refresh_at": "06:30",
+  "weather": {
+    "sample": false,
+    "summary": "Zamračené",
+    "icon": "cloudy",
+    "temp_high_c": 5,
+    "temp_low_c": 3
+  },
+  "timeline": {
+    "start": "07:00",
+    "end": "22:00"
+  },
+  "events": [
+    {
+      "id": "vianocne-prazdniny",
+      "members": [
+        "branislav",
+        "zuzka",
+        "andrej",
+        "tomas"
+      ],
+      "title": "Vianočné prázdniny",
+      "start": null,
+      "end": null,
+      "status": "confirmed",
+      "flags": [],
+      "conflict_with": [],
+      "notes": [
+        "do nedele 3. 1."
+      ],
+      "reminders": [],
+      "time_note": "celý deň",
+      "all_day": true
+    },
+    {
+      "id": "andrej-baseball-ceskolipska",
+      "members": [
+        "andrej"
+      ],
+      "title": "Baseball Českolipská",
+      "start": "17:00",
+      "end": "19:00",
+      "status": "confirmed",
+      "flags": [],
+      "conflict_with": [],
+      "notes": [
+        "Gymnázium Českolipská"
+      ],
+      "reminders": [],
+      "all_day": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "vyhlad",
+      "title": "Víkend",
+      "outlook": {
+        "from": "2027-01-02",
+        "to": "2027-01-03"
+      },
+      "items": [
+        {
+          "text": "Vianočné prázdniny pokračujú do nedele 3. 1.",
+          "detail": "Sobota 2. 1. a nedeľa 3. 1.: v kalendári len vianočné prázdniny, ktoré trvajú do nedele 3. 1."
+        }
+      ]
+    }
+  ]
+}
